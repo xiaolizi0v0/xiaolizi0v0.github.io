@@ -6229,7 +6229,7 @@
         {
           "title": "第19集",
           "url": "https://svip.yzzy33-play.vip/20261119/23160_74d14200/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第20集",
@@ -6239,7 +6239,7 @@
       ],
       "watchedDate": "2026-08-23",
       "timestamp": 1787430287694,
-      "updatedAt": 1795887663473
+      "updatedAt": 1795888769377
     },
     {
       "watchedDate": "2026-08-24",
