@@ -9169,7 +9169,7 @@
         {
           "title": "第03集",
           "url": "https://cdn.yzzy30-play.com/20261015/60444_db249076/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第04集",
@@ -9217,7 +9217,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1793004509912
+      "updatedAt": 1796390305166
     },
     {
       "watchedDate": "2026-10-16",
