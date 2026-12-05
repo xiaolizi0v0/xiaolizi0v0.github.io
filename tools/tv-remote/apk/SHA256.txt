@@ -1,0 +1,35 @@
+TVRemoteIME-1.4.1-Android4.4.apk
+  SHA256 EFC2A38F6FA0B74044D1A3447294B2C85EDEAD5E2F9B496F1511718D6918DD1B
+  Size   11833646 bytes
+  Source https://github.com/newPersonKing/TVRemoteIME/raw/master/released/IMEService-release.apk
+  Note   minSdk 14 / targetSdk 15, versionCode 11, package com.android.tvremoteime, signer CN=kingthy
+  Use    老 3C（Android 4.4）控制；6SE 不要用这个，6SE 用 2.5.0
+
+TVRemoteIME-2.5.0-Android5+.apk
+  SHA256 DD913B126B12AE2D926C143A5C30D0963001E790426E4479D4874729CDB77B9E
+  Size   3800318 bytes
+  Source https://github.com/abai569/TVRemoteIME/releases/download/2.5.0/IMEService-2.5.0.apk
+  Note   minSdk 21 / targetSdk 36, versionCode 20500, package com.android.tvremoteime, signer CN=abai569
+  Use    6SE（Android 10）和 Android 5.0+ 盒子（控制）
+
+ScreenStream-3.10.6-Android5+.apk
+  SHA256 E06662524AD0C8BE27F28FF1BB789A99681F24AAB0887050C25EC2314DE931AB
+  Size   3872787 bytes
+  Source https://github.com/dkrivoruchko/ScreenStream/releases/download/3.10.6/ScreenStream-FirebaseFree.apk
+  Note   minSdk 21 / targetSdk 33, versionCode 31006, signer CN=Dmitriy Krivoruchko
+  Use    6SE（Android 10）盒内画面；Android 4.4 没有 MediaProjection API
+
+Optional（不放进主安装包）：
+  optional/tailscale-app/Tailscale-Android-1.104.7.apk
+  SHA256 5A620E118C36A203BDDE43DDD93EF4122CE2D8AB2F7AD59EC30B6BBF391E01D9
+  Size   105727207 bytes
+  Source https://pkgs.tailscale.com/stable/tailscale-android-universal-1.104.7.apk
+  Note   minSdk 26 / targetSdk 36, package com.tailscale.ipn
+  Use    官方 Tailscale Android App；只能加入 tailnet，不提供 tailscale serve。
+        6SE 的 HTTPS 盒内方案请用 box-agent（tsnet），不需要这个 APK。
+
+Important:
+  TVRemoteIME 1.4.1 and 2.5.0 share package name com.android.tvremoteime but are signed
+  with different keys. Uninstall the old one before switching versions.
+
+  box-agent 的 arm64/arm 二进制在 box-agent/bin/；重新编译用 build-box-agent.ps1。

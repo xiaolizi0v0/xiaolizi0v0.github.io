@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef9f8">
+<meta name="description" content="长虹电视 + 腾讯极光盒子 6SE 的爱家风格远程遥控与画面查看页，支持多人同时打开。">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>爱家遥控 · 客厅电视</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b8cff'/%3E%3Crect x='12' y='16' width='40' height='27' rx='5' fill='none' stroke='white' stroke-width='3.5'/%3E%3Cpath d='M24 52h16M32 43v9' stroke='white' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070b16;
+  --bg2:#0b1224;
+  --surface:rgba(19,27,47,.92);
+  --surface2:rgba(28,39,63,.92);
+  --surface3:rgba(37,50,79,.9);
+  --line:rgba(148,163,184,.14);
+  --line2:rgba(148,163,184,.26);
+  --text:#f3f6fc;
+  --muted:#93a0b8;
+  --muted2:#6f7d96;
+  --blue:#5b8cff;
+  --blue2:#82a7ff;
+  --green:#34d399;
+  --amber:#fbbf24;
+  --red:#f87171;
+  --radius:22px;
+  --shadow:0 24px 60px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100dvh;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(900px 620px at 8% -12%,rgba(91,140,255,.20),transparent 62%),
+    radial-gradient(760px 520px at 102% -4%,rgba(52,211,153,.10),transparent 56%),
+    linear-gradient(180deg,var(--bg),var(--bg2) 58%,#060a13);
+  background-attachment:fixed;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(148,163,184,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.045) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 70%);
+  z-index:0;
+}
+body.sheet-open{overflow:hidden}
+button,a,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(91,140,255,.75);
+  outline-offset:2px;
+}
+.hidden{display:none!important}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.topbar{
+  position:relative;
+  z-index:2;
+  max-width:1320px;
+  margin:0 auto;
+  padding:20px 18px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-badge{
+  width:48px;height:48px;border-radius:16px;
+  display:grid;place-items:center;
+  font-weight:800;font-size:15px;letter-spacing:.5px;
+  color:#fff;
+  background:linear-gradient(145deg,#6d98ff,#3d68e8);
+  box-shadow:0 10px 26px rgba(61,104,232,.35);
+  flex:none;
+}
+.brand-text{min-width:0}
+.brand h1{margin:0;font-size:20px;line-height:1.25;letter-spacing:.2px}
+.brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:8px;flex:none}
+.icon-btn{
+  width:44px;height:44px;border-radius:14px;
+  border:1px solid var(--line);
+  background:rgba(19,27,47,.75);
+  color:var(--text);
+  display:grid;place-items:center;
+  transition:background .18s,border-color .18s,transform .12s;
+}
+.icon-btn:hover{background:var(--surface2);border-color:var(--line2)}
+.icon-btn:active{transform:scale(.96)}
+.banner{
+  position:relative;z-index:2;
+  max-width:1284px;
+  margin:0 auto 14px;
+  padding:12px 14px;
+  display:flex;align-items:flex-start;gap:12px;
+  border:1px solid rgba(251,191,36,.32);
+  border-radius:16px;
+  background:rgba(251,191,36,.09);
+  color:#fde8b0;
+  font-size:13px;line-height:1.55;
+}
+.banner .banner-text{flex:1;min-width:0}
+.banner strong{display:block;color:#fff2cc;font-size:13.5px;margin-bottom:2px}
+.banner .btn{flex:none}
+.banner .icon-btn{width:34px;height:34px;border-radius:10px;background:transparent;border-color:rgba(251,191,36,.25);color:#fde8b0}
+.layout{
+  position:relative;z-index:1;
+  max-width:1320px;
+  margin:0 auto;
+  padding:0 18px 28px;
+  display:grid;
+  grid-template-columns:minmax(0,1.38fr) minmax(350px,.82fr);
+  gap:18px;
+  align-items:start;
+}
+.card{
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(23,32,54,.94),rgba(14,21,38,.94));
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(14px);
+}
+.viewer{padding:14px}
+.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.live-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:32px;padding:5px 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(9,14,26,.7);
+  color:var(--muted);
+  font-size:12.5px;font-weight:600;letter-spacing:.2px;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted2);flex:none}
+.live-pill.live{color:#b7f7dd;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.09)}
+.live-pill.live .dot{background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.14)}
+.live-pill.connecting,.live-pill.retry{color:#fde8b0;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)}
+.live-pill.connecting .dot,.live-pill.retry .dot{background:var(--amber);animation:pulse 1.2s infinite}
+.live-pill.error{color:#fecaca;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.09)}
+.live-pill.error .dot{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.viewer-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{
+  display:inline-flex;align-items:center;gap:2px;
+  padding:3px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(8,13,25,.7);
+}
+.seg button{
+  border:0;background:transparent;color:var(--muted);
+  padding:6px 10px;border-radius:9px;font-size:12px;font-weight:600;
+  transition:background .16s,color .16s;
+}
+.seg button.active{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(91,140,255,.28)}
+.tool-btn{
+  width:36px;height:36px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(9,14,26,.7);color:var(--text);
+  display:grid;place-items:center;transition:background .16s,border-color .16s;
+}
+.tool-btn:hover{background:var(--surface2);border-color:var(--line2)}
+.tool-btn .icon{width:18px;height:18px}
+.screen-stage{
+  position:relative;
+  margin-top:12px;
+  aspect-ratio:16/9;
+  border-radius:16px;
+  overflow:hidden;
+  background:#000;
+  border:1px solid rgba(148,163,184,.12);
+  isolation:isolate;
+}
+#screenImg{
+  width:100%;height:100%;
+  object-fit:contain;
+  display:block;
+  opacity:0;
+  transition:opacity .25s ease;
+  background:#000;
+}
+.screen-stage.has-frame #screenImg{opacity:1}
+.screen-empty{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:9px;padding:18px;text-align:center;
+  background:
+    radial-gradient(420px 260px at 50% 38%,rgba(91,140,255,.16),transparent 68%),
+    linear-gradient(180deg,#0a1020,#070b16);
+}
+.screen-empty h2{margin:4px 0 0;font-size:20px;line-height:1.3}
+.screen-empty p{margin:0;max-width:360px;color:var(--muted);font-size:13px;line-height:1.6}
+.tv-illus{
+  width:92px;height:62px;border:3px solid rgba(226,235,255,.3);border-radius:11px;
+  position:relative;background:linear-gradient(145deg,rgba(91,140,255,.16),rgba(52,211,153,.07));
+  box-shadow:0 0 0 6px rgba(91,140,255,.05);
+}
+.tv-illus::before{
+  content:"";position:absolute;left:50%;bottom:-16px;width:28px;height:3px;
+  background:rgba(226,235,255,.3);border-radius:3px;transform:translateX(-50%);
+}
+.tv-illus::after{
+  content:"";position:absolute;left:14px;right:14px;top:14px;height:22px;border-radius:5px;
+  background:linear-gradient(90deg,rgba(91,140,255,.5),rgba(52,211,153,.28));
+  opacity:.7;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:46px;padding:0 16px;
+  border:1px solid var(--line);border-radius:13px;
+  background:var(--surface2);color:var(--text);
+  font-size:14px;font-weight:600;text-decoration:none;
+  transition:transform .12s,background .16s,border-color .16s,opacity .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{background:var(--surface3);border-color:var(--line2)}
+.btn:active{transform:scale(.98)}
+.btn.primary{
+  border-color:transparent;
+  background:linear-gradient(145deg,#6d98ff,#3d68e8);
+  color:#fff;box-shadow:0 10px 24px rgba(61,104,232,.28);
+}
+.btn.primary:hover{background:linear-gradient(145deg,#7aa2ff,#4a75f0)}
+.btn.ghost{background:rgba(28,39,63,.62)}
+.btn.danger{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3);color:#fecaca}
+.btn.small{min-height:34px;padding:0 12px;font-size:12.5px;border-radius:10px}
+.btn.wide{width:100%}
+.btn.primary.big{min-height:50px;padding:0 24px;font-size:16px;border-radius:14px;margin-top:5px}
+.screen-loading{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:rgba(3,7,18,.58);backdrop-filter:blur(5px);
+  color:#dbe6ff;font-size:13.5px;
+}
+.spinner{
+  width:30px;height:30px;border-radius:50%;
+  border:3px solid rgba(130,167,255,.22);
+  border-top-color:var(--blue2);
+  animation:spin .9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.immersive-exit{
+  display:none;position:absolute;z-index:5;top:12px;right:12px;
+  border:1px solid rgba(255,255,255,.18);border-radius:11px;
+  background:rgba(0,0,0,.55);color:#fff;padding:9px 13px;font-size:13px;font-weight:600;
+  backdrop-filter:blur(8px);
+}
+.viewer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;min-height:24px}
+.viewer-foot span{color:var(--muted);font-size:12px;line-height:1.45}
+.link-btn{
+  border:0;background:none;color:var(--blue2);padding:4px 0;
+  font-size:12.5px;font-weight:600;text-decoration:none;white-space:nowrap;
+}
+.link-btn:hover{text-decoration:underline}
+.remote{padding:16px}
+.remote-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.remote-head h2{margin:0;font-size:19px;line-height:1.3}
+.remote-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.conn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 9px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(9,14,26,.6);color:var(--muted);font-size:11.5px;font-weight:600;
+  white-space:nowrap;
+}
+.conn .dot{width:7px;height:7px}
+.conn.online{color:#b7f7dd;border-color:rgba(52,211,153,.32);background:rgba(52,211,153,.08)}
+.conn.online .dot{background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.12)}
+.conn.checking{color:#fde8b0;border-color:rgba(251,191,36,.28)}
+.conn.checking .dot{background:var(--amber);animation:pulse 1.2s infinite}
+.conn.offline{color:#fecaca;border-color:rgba(248,113,113,.28);background:rgba(248,113,113,.07)}
+.conn.offline .dot{background:var(--red)}
+.power-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.power-btn{
+  min-height:68px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;text-align:left;
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(160deg,rgba(37,50,79,.9),rgba(20,29,49,.9));
+  color:var(--text);
+  transition:transform .12s,border-color .16s,background .16s;
+  -webkit-tap-highlight-color:transparent;
+}
+.power-btn:hover{border-color:var(--line2);background:var(--surface3)}
+.power-btn:active{transform:scale(.98)}
+.power-btn.tv{border-color:rgba(91,140,255,.28)}
+.power-btn.tv:hover{border-color:rgba(91,140,255,.5)}
+.power-btn .power-ico{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;
+  background:rgba(91,140,255,.14);color:#a9c2ff;
+}
+.power-btn .power-ico .icon{width:21px;height:21px}
+.power-btn strong{display:block;font-size:15px;line-height:1.25}
+.power-btn small{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.3}
+.dpad{
+  width:min(286px,80vw);
+  aspect-ratio:1;
+  margin:18px auto 16px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:1fr 1fr 1fr;
+  gap:8px;
+}
+.dpad-btn{
+  min-width:0;min-height:0;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(160deg,rgba(39,53,84,.95),rgba(22,32,54,.95));
+  color:#e8efff;
+  font-size:21px;font-weight:700;
+  display:grid;place-items:center;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+  transition:transform .1s,background .14s,border-color .14s;
+  -webkit-tap-highlight-color:transparent;
+}
+.dpad-btn:hover{background:var(--surface3);border-color:var(--line2)}
+.dpad-btn:active,.dpad-btn.pressed{transform:scale(.95);background:rgba(91,140,255,.28);border-color:rgba(91,140,255,.55)}
+.dpad-btn.up{grid-area:1/2}
+.dpad-btn.left{grid-area:2/1}
+.dpad-btn.ok{
+  grid-area:2/2;border-radius:50%;
+  background:linear-gradient(145deg,#6d98ff,#3d68e8);
+  border-color:transparent;color:#fff;font-size:18px;letter-spacing:.5px;
+  box-shadow:0 12px 26px rgba(61,104,232,.32);
+}
+.dpad-btn.ok:hover{background:linear-gradient(145deg,#7aa2ff,#4a75f0)}
+.dpad-btn.ok:active,.dpad-btn.ok.pressed{background:linear-gradient(145deg,#5b8cff,#2f57cc)}
+.dpad-btn.right{grid-area:2/3}
+.dpad-btn.down{grid-area:3/2}
+.key-row,.volume-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.key-btn{
+  min-height:54px;padding:8px 6px;
+  border:1px solid var(--line);border-radius:14px;
+  background:rgba(28,39,63,.72);color:var(--text);
+  font-size:16px;font-weight:600;
+  user-select:none;-webkit-user-select:none;
+  transition:transform .1s,background .14s,border-color .14s;
+  -webkit-tap-highlight-color:transparent;
+}
+.key-btn:hover{background:var(--surface3);border-color:var(--line2)}
+.key-btn:active,.key-btn.pressed{transform:scale(.97);background:rgba(91,140,255,.24);border-color:rgba(91,140,255,.46)}
+.key-btn[data-hold]{touch-action:none}
+.volume-hint{text-align:center;color:var(--muted);font-size:11.5px;margin-top:8px}
+.quick-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:13px}
+.quick-btn{
+  min-height:46px;padding:6px 8px;
+  border:1px solid var(--line);border-radius:12px;
+  background:rgba(20,29,49,.72);color:#d9e4ff;
+  font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .14s,border-color .14s,transform .1s;
+}
+.quick-btn .icon{width:17px;height:17px}
+.quick-btn:hover{background:var(--surface3);border-color:var(--line2)}
+.quick-btn:active{transform:scale(.97)}
+.hint-card{
+  margin-top:14px;padding:12px 13px;
+  border:1px solid rgba(91,140,255,.18);border-radius:14px;
+  background:rgba(91,140,255,.07);
+  color:var(--muted);font-size:12.5px;line-height:1.6;
+}
+.hint-card strong{display:block;color:#dbe6ff;font-size:12.5px;margin-bottom:2px}
+.footer{
+  position:relative;z-index:1;
+  max-width:1320px;margin:0 auto;padding:0 18px 30px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  color:var(--muted2);font-size:11.5px;line-height:1.5;
+}
+.footer .link-btn{font-size:11.5px}
+.sheet-mask{
+  position:fixed;inset:0;z-index:40;
+  background:rgba(2,6,16,.72);
+  backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+.sheet-mask.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:41;left:50%;bottom:0;
+  width:min(560px,100%);
+  max-height:88dvh;overflow:auto;
+  padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+  border:1px solid var(--line2);border-bottom:0;
+  border-radius:24px 24px 0 0;
+  background:linear-gradient(180deg,#141e34,#0d1526);
+  box-shadow:0 -20px 60px rgba(0,0,0,.45);
+  transform:translate(-50%,110%);
+  transition:transform .26s cubic-bezier(.22,.8,.24,1);
+  opacity:1;
+}
+.sheet.open{transform:translate(-50%,0)}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sheet-head-actions{display:flex;align-items:center;gap:8px;flex:none}
+.sheet-head h2{margin:0;font-size:19px;line-height:1.3}
+.sheet-head p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.sheet-close{
+  width:36px;height:36px;border-radius:11px;flex:none;
+  border:1px solid var(--line);background:rgba(9,14,26,.55);color:var(--muted);
+  display:grid;place-items:center;
+}
+.sheet-close:hover{color:var(--text);border-color:var(--line2)}
+.sheet-desc{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+.first-run{
+  margin-top:12px;padding:10px 12px;border-radius:12px;
+  border:1px solid rgba(91,140,255,.25);background:rgba(91,140,255,.1);
+  color:#dbe6ff;font-size:13px;line-height:1.55;
+}
+.field{margin-top:12px;min-width:0}
+.field label{display:block;margin-bottom:5px;color:#c8d4ea;font-size:12.5px;font-weight:600}
+.field input,.field select,.sheet textarea{
+  width:100%;min-height:46px;padding:0 12px;
+  border:1px solid var(--line);border-radius:12px;
+  background:rgba(7,12,24,.72);color:var(--text);
+  font-size:14.5px;
+  transition:border-color .16s,background .16s;
+}
+.field input::placeholder,.sheet textarea::placeholder{color:#5f6d86}
+.field input:focus,.field select:focus,.sheet textarea:focus{border-color:rgba(91,140,255,.65);background:rgba(7,12,24,.9)}
+.field small{display:block;margin-top:5px;color:var(--muted2);font-size:11.5px;line-height:1.45}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row .field{margin-top:12px}
+.check{display:flex;align-items:center;gap:10px;margin-top:13px;color:#c8d4ea;font-size:13.5px;line-height:1.4}
+.check input{width:20px;height:20px;accent-color:var(--blue)}
+.sheet textarea{
+  min-height:96px;padding:11px 12px;resize:vertical;line-height:1.5;
+  margin-top:12px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{
+  border:1px solid var(--line);border-radius:999px;
+  background:rgba(28,39,63,.7);color:#d9e4ff;
+  padding:7px 11px;font-size:12.5px;
+}
+.chips button:hover{background:var(--surface3)}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.btn-row .btn{flex:1 1 auto}
+.settings-status{min-height:20px;margin-top:10px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.settings-status.ok{color:#a7f3d0}
+.settings-status.error{color:#fecaca}
+.fineprint{margin:14px 0 0;color:var(--muted2);font-size:11px;line-height:1.65}
+.num-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.num-grid .key-btn{min-height:56px;font-size:19px}
+.app-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.app-btn{
+  min-height:58px;padding:9px 11px;
+  display:flex;align-items:center;gap:10px;text-align:left;
+  border:1px solid var(--line);border-radius:14px;
+  background:rgba(28,39,63,.66);color:var(--text);
+}
+.app-btn:hover{background:var(--surface3);border-color:var(--line2)}
+.app-ico{
+  width:36px;height:36px;border-radius:10px;flex:none;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(91,140,255,.35),rgba(52,211,153,.18));
+  color:#eaf1ff;font-size:15px;font-weight:800;
+}
+.app-name{font-size:13.5px;font-weight:600;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more-section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.more-section h3{margin:0 0 9px;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.play-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.play-grid .key-btn{min-height:50px;font-size:13.5px}
+.danger-note{margin:9px 0 0;color:#fca5a5;font-size:11.5px;line-height:1.55}
+.help-item{border-top:1px solid var(--line);padding:3px 0}
+.help-item:first-of-type{border-top:0}
+.help-item summary{
+  cursor:pointer;padding:10px 0;color:#e6edfb;font-size:14px;font-weight:600;
+  list-style:none;
+}
+.help-item summary::-webkit-details-marker{display:none}
+.help-item summary::after{content:"+";float:right;color:var(--muted);font-weight:500;font-size:17px;line-height:1}
+.help-item[open] summary::after{content:"−"}
+.help-body{padding:0 0 12px;color:var(--muted);font-size:12.5px;line-height:1.75}
+.help-body p{margin:0 0 8px}
+.help-body ul{margin:0 0 8px;padding-left:18px}
+.help-body li{margin:3px 0}
+.help-body code{
+  padding:1px 5px;border-radius:5px;
+  background:rgba(148,163,184,.14);color:#dbe6ff;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;
+}
+.help-body a{color:var(--blue2)}
+.help-body .warn{color:#fecaca}
+.toast{
+  position:fixed;z-index:60;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%,16px);
+  max-width:min(520px,90vw);
+  padding:11px 15px;
+  border:1px solid var(--line2);border-radius:13px;
+  background:rgba(20,30,52,.96);color:#eef4ff;
+  box-shadow:0 16px 40px rgba(0,0,0,.42);
+  font-size:13.5px;line-height:1.45;text-align:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{border-color:rgba(248,113,113,.5);background:rgba(58,24,30,.96);color:#ffe4e6}
+.viewer.immersive{
+  position:fixed;inset:0;z-index:1000;
+  padding:0;border:0;border-radius:0;background:#000;
+}
+.viewer.immersive .viewer-head,.viewer.immersive .viewer-foot{display:none}
+.viewer.immersive .screen-stage{height:100dvh;aspect-ratio:auto;margin:0;border-radius:0;border:0}
+.viewer.immersive .immersive-exit{display:block}
+.viewer:fullscreen{background:#000;padding:0;border:0;border-radius:0}
+.viewer:fullscreen .viewer-head,.viewer:fullscreen .viewer-foot{display:none}
+.viewer:fullscreen .screen-stage{height:100vh;aspect-ratio:auto;margin:0;border-radius:0;border:0}
+.viewer:fullscreen .immersive-exit{display:block}
+@media (max-width:980px){
+  .topbar{padding:14px 12px 10px}
+  .brand h1{font-size:18px}
+  .brand p{font-size:11.5px}
+  .brand-badge{width:42px;height:42px;border-radius:14px;font-size:13px}
+  .layout{grid-template-columns:1fr;padding:0 12px 24px;gap:14px}
+  .viewer{position:sticky;top:8px;z-index:20}
+  .viewer .screen-empty h2{font-size:17px}
+  .viewer .screen-empty p{font-size:12px}
+  .viewer .tv-illus{width:64px;height:44px;border-width:2px}
+  .viewer .tv-illus::after{left:10px;right:10px;top:10px;height:15px}
+  .viewer .screen-empty .btn.primary.big{min-height:42px;font-size:14px;padding:0 18px}
+  .viewer-foot span{font-size:11px}
+  .remote{padding:14px}
+  .sheet{
+    border-radius:22px 22px 0 0;
+  }
+  .footer{padding:0 12px 24px}
+}
+@media (min-width:981px){
+  .viewer{position:sticky;top:18px}
+  .sheet{
+    bottom:auto;top:50%;
+    border:1px solid var(--line2);border-radius:24px;
+    max-height:86vh;
+    transform:translate(-50%,-46%) scale(.985);
+    opacity:0;pointer-events:none;
+    transition:transform .22s ease,opacity .22s ease;
+  }
+  .sheet.open{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+}
+@media (max-width:420px){
+  .power-btn{padding:9px 10px;min-height:64px}
+  .power-btn strong{font-size:14px}
+  .power-btn .power-ico{width:34px;height:34px}
+  .key-btn{min-height:51px;font-size:15px}
+  .quick-btn{font-size:12px}
+  .dpad{width:min(280px,84vw)}
+  .viewer-tools .seg button{padding:5px 8px;font-size:11.5px}
+  .tool-btn{width:34px;height:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
+/* ===== 爱家风格浅色主题：首页入口 + 设备卡片 + 底部导航 ===== */
+:root{
+  --bg:#eef9f8;
+  --bg2:#f8fbf7;
+  --surface:#ffffff;
+  --surface2:#f4faf9;
+  --surface3:#eaf5f4;
+  --line:rgba(18,82,90,.10);
+  --line2:rgba(18,82,90,.18);
+  --text:#17343b;
+  --muted:#6f888e;
+  --muted2:#93a8ac;
+  --blue:#0aa79e;
+  --blue2:#008f88;
+  --green:#18a87b;
+  --amber:#e8a23a;
+  --red:#e26d6d;
+  --radius:24px;
+  --shadow:0 18px 45px rgba(20,80,90,.10);
+}
+html{color-scheme:light}
+body{
+  color:var(--text);
+  background:
+    radial-gradient(780px 540px at 4% -10%,rgba(74,205,211,.26),transparent 62%),
+    radial-gradient(680px 460px at 102% 2%,rgba(255,224,166,.32),transparent 56%),
+    linear-gradient(180deg,#eefafa 0%,#f8fbf7 52%,#eef6fb 100%);
+  background-attachment:fixed;
+}
+body::before{display:none}
+.topbar{padding:22px 22px 8px;align-items:flex-start}
+.brand{align-items:flex-start;gap:12px}
+.brand-badge{
+  width:48px;height:48px;border-radius:16px;
+  background:linear-gradient(145deg,#2bd2c3,#00a49b);
+  color:#fff;font-size:20px;font-weight:800;
+  box-shadow:0 10px 22px rgba(0,164,155,.24);
+}
+.brand .eyebrow{
+  margin:0 0 2px;color:#00a39a;font-size:10.5px;font-weight:700;
+  letter-spacing:.6px;line-height:1.2;
+}
+.brand h1{font-size:21px;color:#15343b;letter-spacing:.1px}
+.brand p{color:#758b90;font-size:12px}
+.icon-btn{
+  background:rgba(255,255,255,.76);
+  border-color:rgba(18,82,90,.10);
+  color:#28555d;
+  box-shadow:0 6px 18px rgba(20,80,90,.06);
+  backdrop-filter:blur(10px);
+}
+.icon-btn:hover{background:#fff;border-color:rgba(18,82,90,.18)}
+.banner{
+  max-width:1284px;
+  border-color:rgba(232,162,58,.30);
+  background:rgba(255,246,226,.86);
+  color:#8a6120;
+  box-shadow:0 8px 24px rgba(180,130,40,.06);
+}
+.banner strong{color:#6b4a14}
+.banner .icon-btn{color:#8a6120;border-color:rgba(232,162,58,.25)}
+.layout{padding-top:8px}
+.home{grid-column:1/-1;min-width:0;padding:6px 0 2px}
+.home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.room-picker{display:flex;align-items:center;gap:8px;color:#6f888e;font-size:13px;font-weight:600}
+.room-picker b{color:#15343b;font-size:15px}
+.room-picker .icon{width:15px;height:15px;color:#91a5a9}
+.home-status{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:30px;padding:5px 11px;
+  border:1px solid rgba(18,82,90,.09);border-radius:999px;
+  background:rgba(255,255,255,.72);color:#5f7d83;
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(20,80,90,.04);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#93a8ac;flex:none}
+.home-status.online .status-dot{background:#18a87b;box-shadow:0 0 0 4px rgba(24,168,123,.13)}
+.home-status.offline .status-dot{background:#e26d6d}
+.home-status.checking .status-dot,.home-status.unknown .status-dot{background:#e8a23a;animation:pulse 1.2s infinite}
+.room-tabs{
+  display:flex;align-items:center;gap:24px;
+  margin:13px 0 15px;padding:0 2px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.room-tabs::-webkit-scrollbar{display:none}
+.room-tab{
+  position:relative;flex:none;
+  border:0;background:transparent;color:#7b9297;
+  padding:5px 0 8px;font-size:14px;font-weight:600;line-height:1;
+}
+.room-tab.active{color:#12363d;font-weight:800}
+.room-tab.active::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  border-radius:3px;background:linear-gradient(90deg,#1bc9ba,#00a49b);
+}
+.hero-card{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(260px,.88fr);
+  gap:18px;align-items:center;
+  padding:24px 26px;
+  border:1px solid rgba(255,255,255,.86);
+  border-radius:30px;
+  background:
+    radial-gradient(420px 260px at 92% 16%,rgba(255,255,255,.85),transparent 68%),
+    linear-gradient(135deg,#dff6f2 0%,#effaf3 46%,#e8f2ff 100%);
+  box-shadow:0 22px 55px rgba(28,98,108,.13);
+}
+.hero-card::after{
+  content:"";position:absolute;width:280px;height:280px;right:-90px;top:-120px;
+  border-radius:50%;background:rgba(255,255,255,.38);filter:blur(2px);pointer-events:none;
+}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:999px;
+  background:rgba(255,255,255,.72);color:#19847e;
+  font-size:11.5px;font-weight:700;letter-spacing:.2px;
+}
+.hero-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#1cc7b8}
+.hero-card h2{
+  margin:12px 0 9px;color:#10363d;
+  font-size:clamp(25px,3vw,37px);line-height:1.2;letter-spacing:-.4px;
+}
+.hero-card p{margin:0;max-width:460px;color:#5f7d83;font-size:13px;line-height:1.65}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.hero-actions .btn{min-height:44px;border-radius:14px}
+.hero-art{position:relative;z-index:1;min-height:210px;display:grid;place-items:center}
+.art-glow{
+  position:absolute;width:78%;height:52%;border-radius:50%;
+  background:rgba(72,206,211,.28);filter:blur(26px);
+}
+.art-tv{
+  position:relative;z-index:1;width:min(330px,92%);
+  aspect-ratio:16/9;padding:7px;
+  border-radius:18px;background:#f9ffff;
+  box-shadow:0 24px 45px rgba(14,74,82,.22),0 2px 0 rgba(255,255,255,.8) inset;
+  transform:perspective(900px) rotateY(-9deg) rotateX(2deg);
+}
+.art-screen{
+  position:relative;height:100%;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:12px;
+  background:
+    radial-gradient(180px 100px at 50% 35%,rgba(50,197,190,.28),transparent 70%),
+    linear-gradient(145deg,#123d46,#081f26 62%,#0d3038);
+  color:#efffff;
+}
+.art-screen .art-hdmi{
+  position:absolute;left:10px;top:9px;
+  padding:3px 7px;border-radius:6px;
+  background:rgba(255,255,255,.12);color:#bfeeeb;
+  font-size:9px;font-weight:700;letter-spacing:.8px;
+}
+.art-screen b{font-size:25px;line-height:1.1;letter-spacing:1px}
+.art-screen small{margin-top:6px;color:#9bc9c8;font-size:10px;letter-spacing:.3px}
+.art-screen::after{
+  content:"";position:absolute;left:12%;right:12%;bottom:14%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(121,231,222,.55),transparent);
+}
+.art-stand{
+  position:relative;z-index:0;width:96px;height:9px;margin-top:-2px;
+  border-radius:0 0 9px 9px;background:#d7e8e8;
+  box-shadow:0 8px 16px rgba(14,74,82,.14);
+}
+.quick-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin:15px 0 4px}
+.quick-entry{
+  min-width:0;padding:14px 12px 13px;text-align:left;
+  border:1px solid rgba(18,82,90,.08);border-radius:18px;
+  background:rgba(255,255,255,.86);color:var(--text);
+  box-shadow:0 10px 24px rgba(20,80,90,.055);
+  transition:transform .14s,box-shadow .14s,background .14s;
+  -webkit-tap-highlight-color:transparent;
+}
+.quick-entry:hover{background:#fff;box-shadow:0 14px 28px rgba(20,80,90,.09);transform:translateY(-1px)}
+.quick-entry:active{transform:scale(.985)}
+.entry-ico{
+  width:40px;height:40px;border-radius:14px;
+  display:grid;place-items:center;
+  background:#e8f8f5;color:#009f96;
+}
+.entry-ico.blue{background:#eaf3ff;color:#3a86d6}
+.entry-ico.amber{background:#fff5e5;color:#d48a20}
+.entry-ico.green{background:#eaf9ef;color:#1a9b6b}
+.entry-ico.rose{background:#fff0f1;color:#d86b78}
+.quick-entry b{display:block;margin-top:10px;color:#1c3d44;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick-entry small{display:block;margin-top:4px;color:#8ba0a5;font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.section{margin-top:22px;min-width:0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.section-head h3{margin:0;color:#17343b;font-size:18px;line-height:1.25}
+.section-head span{color:#8ba0a5;font-size:11.5px}
+.device-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.device-card{
+  min-width:0;padding:15px;
+  border:1px solid rgba(18,82,90,.08);border-radius:20px;
+  background:rgba(255,255,255,.88);
+  box-shadow:0 10px 24px rgba(20,80,90,.055);
+}
+.device-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.device-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#e8f8f5;color:#009f96}
+.device-ico.blue{background:#eaf3ff;color:#3a86d6}
+.device-ico.amber{background:#fff5e5;color:#d48a20}
+.device-ico.rose{background:#fff0f1;color:#d86b78}
+.device-state{
+  padding:4px 8px;border-radius:999px;
+  background:#f1f7f7;color:#7f959a;font-size:10px;font-weight:700;white-space:nowrap;
+}
+.device-state.on{background:#e8f8f1;color:#13875f}
+.device-card h4{margin:12px 0 0;color:#1b3c43;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.device-card p{margin:4px 0 0;color:#8ba0a5;font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.device-link{
+  margin-top:11px;padding:0;border:0;background:none;
+  color:#008f88;font-size:11.5px;font-weight:700;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.device-link .icon{width:13px;height:13px}
+.scene-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.scene-card{
+  min-width:0;min-height:118px;padding:15px;text-align:left;
+  border:1px solid rgba(18,82,90,.07);border-radius:20px;
+  background:rgba(255,255,255,.88);color:var(--text);
+  box-shadow:0 10px 24px rgba(20,80,90,.055);
+  transition:transform .14s,box-shadow .14s,background .14s;
+  -webkit-tap-highlight-color:transparent;
+}
+.scene-card:hover{background:#fff;transform:translateY(-1px);box-shadow:0 14px 28px rgba(20,80,90,.09)}
+.scene-card:active{transform:scale(.985)}
+.scene-ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#eaf3ff;color:#3a86d6}
+.scene-card[data-action="scene-elder"] .scene-ico{background:#e9f8f2;color:#169a70}
+.scene-card[data-action="scene-movie"] .scene-ico{background:#eaf2ff;color:#3d7fd6}
+.scene-card[data-action="scene-save"] .scene-ico{background:#fff5e4;color:#d28a20}
+.scene-card[data-action="scene-meeting"] .scene-ico{background:#fff0f1;color:#d56976}
+.scene-card b{display:block;margin-top:11px;color:#1b3c43;font-size:13.5px;line-height:1.25}
+.scene-card small{display:block;margin-top:4px;color:#8ba0a5;font-size:10.5px;line-height:1.35}
+.card{
+  border-color:rgba(18,82,90,.08);
+  background:rgba(255,255,255,.92);
+  box-shadow:0 18px 45px rgba(20,80,90,.09);
+  backdrop-filter:blur(12px);
+}
+.viewer{padding:15px}
+.viewer-head{gap:9px}
+.live-pill{
+  background:#f3f9f8;border-color:rgba(18,82,90,.09);color:#70888d;
+}
+.live-pill.live{color:#0b8668;border-color:rgba(24,168,123,.28);background:#eaf8f2}
+.live-pill.live .dot{background:#18a87b;box-shadow:0 0 0 4px rgba(24,168,123,.12)}
+.live-pill.connecting,.live-pill.retry{color:#9a6a1c;border-color:rgba(232,162,58,.28);background:#fff7e8}
+.live-pill.error{color:#b84f56;border-color:rgba(226,109,109,.3);background:#fff1f2}
+.seg{background:#f0f7f6;border-color:rgba(18,82,90,.08)}
+.seg button{color:#7b9297}
+.seg button.active{background:#fff;color:#008f88;box-shadow:0 4px 12px rgba(20,80,90,.10)}
+.tool-btn{background:#f4faf9;border-color:rgba(18,82,90,.09);color:#2d5961}
+.tool-btn:hover{background:#fff;border-color:rgba(18,82,90,.18)}
+.screen-stage{border-radius:18px;border-color:rgba(10,50,58,.35);background:#06171c}
+.screen-empty{
+  color:#e8f8f7;
+  background:
+    radial-gradient(420px 260px at 50% 38%,rgba(45,190,182,.22),transparent 68%),
+    linear-gradient(180deg,#0d2b32,#06171c);
+}
+.screen-empty h2{color:#f1ffff}
+.screen-empty p{color:#a9c8c9}
+.tv-illus{border-color:rgba(219,247,244,.36);background:linear-gradient(145deg,rgba(46,197,188,.22),rgba(134,170,255,.10))}
+.tv-illus::before{background:rgba(219,247,244,.36)}
+.screen-loading{color:#e8f8f7}
+.viewer-foot span{color:#81989d}
+.link-btn{color:#008f88}
+.remote{padding:16px}
+.remote-head h2{color:#17343b}
+.remote-head p{color:#81989d}
+.conn{background:#f4faf9;border-color:rgba(18,82,90,.09);color:#70888d}
+.conn.online{color:#0b8668;border-color:rgba(24,168,123,.28);background:#eaf8f2}
+.conn.checking{color:#9a6a1c;border-color:rgba(232,162,58,.28);background:#fff7e8}
+.conn.offline{color:#b84f56;border-color:rgba(226,109,109,.3);background:#fff1f2}
+.power-grid{gap:9px}
+.power-btn{
+  border-color:rgba(18,82,90,.08);
+  background:linear-gradient(160deg,#f7fcfb,#edf6f5);
+  color:#1d3d44;
+  box-shadow:0 8px 18px rgba(20,80,90,.045);
+}
+.power-btn:hover{background:#fff;border-color:rgba(18,82,90,.16)}
+.power-btn.tv{border-color:rgba(58,134,214,.16)}
+.power-btn.tv:hover{border-color:rgba(58,134,214,.32)}
+.power-btn .power-ico{background:#e6f7f3;color:#009f96}
+.power-btn.tv .power-ico{background:#eaf3ff;color:#3a86d6}
+.power-btn small{color:#8ba0a5}
+.dpad{
+  background:linear-gradient(145deg,#edf7f6,#e0eeee);
+  border:1px solid rgba(18,82,90,.06);
+  box-shadow:inset 0 2px 8px rgba(20,80,90,.06),0 12px 26px rgba(20,80,90,.06);
+  border-radius:50%;
+  padding:12px;
+}
+.dpad-btn{
+  border-color:rgba(18,82,90,.06);
+  background:#fff;
+  color:#2d5961;
+  box-shadow:0 5px 12px rgba(20,80,90,.08);
+}
+.dpad-btn:hover{background:#fff;border-color:rgba(18,82,90,.16)}
+.dpad-btn:active,.dpad-btn.pressed{background:#e7f8f5;border-color:rgba(0,164,155,.35)}
+.dpad-btn.ok{
+  background:linear-gradient(145deg,#2ac9ba,#009f96);
+  color:#fff;border-color:transparent;
+  box-shadow:0 12px 24px rgba(0,159,150,.26);
+}
+.dpad-btn.ok:hover{background:linear-gradient(145deg,#37d4c4,#00aaa0)}
+.dpad-btn.ok:active,.dpad-btn.ok.pressed{background:linear-gradient(145deg,#17b8aa,#008d85)}
+.key-btn{background:#f4faf9;border-color:rgba(18,82,90,.08);color:#264d54}
+.key-btn:hover{background:#fff;border-color:rgba(18,82,90,.16)}
+.key-btn:active,.key-btn.pressed{background:#e8f8f5;border-color:rgba(0,164,155,.30)}
+.volume-hint{color:#8ba0a5}
+.quick-btn{background:#f4faf9;border-color:rgba(18,82,90,.08);color:#2c5961}
+.quick-btn:hover{background:#fff;border-color:rgba(18,82,90,.16)}
+.hint-card{background:#eef8ff;border-color:#d4ebf7;color:#5f7d83}
+.hint-card strong{color:#2b5f6b}
+.btn{background:#f4faf9;border-color:rgba(18,82,90,.10);color:#214a51}
+.btn:hover{background:#fff;border-color:rgba(18,82,90,.18)}
+.btn.primary{background:linear-gradient(135deg,#1cc9ba,#00a49b);color:#fff;box-shadow:0 10px 22px rgba(0,164,155,.22)}
+.btn.primary:hover{background:linear-gradient(135deg,#2ad6c6,#00b0a6)}
+.btn.ghost{background:rgba(255,255,255,.72)}
+.btn.danger{background:#fff1f1;border-color:rgba(226,109,109,.28);color:#b84f56}
+.footer{color:#91a5a9}
+.sheet{background:#fff;border-color:rgba(18,82,90,.12);box-shadow:0 -20px 60px rgba(20,80,90,.18)}
+.sheet-head h2{color:#17343b}
+.sheet-head p{color:#81989d}
+.sheet-close{background:#f4faf9;border-color:rgba(18,82,90,.09);color:#5d777d}
+.sheet-close:hover{color:#17343b;border-color:rgba(18,82,90,.18)}
+.field label{color:#33565d}
+.field input,.field select,.sheet textarea{background:#f7fbfb;border-color:rgba(18,82,90,.10);color:#17343b}
+.field input::placeholder,.sheet textarea::placeholder{color:#a5b7bb}
+.field input:focus,.field select:focus,.sheet textarea:focus{border-color:rgba(0,164,155,.55);background:#fff}
+.field small{color:#8ba0a5}
+.first-run{background:#eaf8ff;border-color:#cfeaf4;color:#2b6170}
+.check{color:#33565d}
+.chips button{background:#f4faf9;border-color:rgba(18,82,90,.08);color:#2c5961}
+.chips button:hover{background:#fff}
+.settings-status{color:#81989d}
+.settings-status.ok{color:#13875f}
+.settings-status.error{color:#b84f56}
+.fineprint{color:#93a8ac}
+.app-btn{background:#f7fbfb;border-color:rgba(18,82,90,.08);color:#17343b}
+.app-btn:hover{background:#fff;border-color:rgba(18,82,90,.16)}
+.app-ico{background:linear-gradient(145deg,#dff6f2,#e8f1ff);color:#007f79}
+.more-section{border-top-color:rgba(18,82,90,.08)}
+.more-section h3{color:#8ba0a5}
+.help-item{border-top-color:rgba(18,82,90,.08)}
+.help-item summary{color:#1e3e45}
+.help-body{color:#5f7a80}
+.help-body code{background:#eef5f5;color:#245b62}
+.help-body a{color:#008f88}
+.help-body .warn{color:#b84f56}
+.danger-note{color:#b84f56}
+.toast{background:rgba(21,52,59,.96);border-color:rgba(255,255,255,.12);color:#f2ffff}
+.toast.error{background:rgba(92,40,45,.96);color:#ffe4e6}
+.tabbar{display:none}
+@media (max-width:1100px){
+  .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .device-grid,.scene-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .topbar{padding:16px 14px 8px}
+  .brand-badge{width:44px;height:44px;border-radius:15px;font-size:18px}
+  .brand h1{font-size:19px}
+  .layout{padding:0 14px 26px}
+  .home{padding-top:4px}
+  .hero-card{grid-template-columns:1fr;padding:20px;border-radius:26px}
+  .hero-art{order:-1;min-height:160px;margin-bottom:2px}
+  .art-tv{width:min(300px,88%);transform:none}
+  .hero-card h2{font-size:28px}
+  .viewer{position:relative;top:auto;z-index:auto}
+  .tabbar{
+    display:flex;align-items:flex-end;justify-content:space-around;
+    position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(520px,calc(100% - 22px));
+    padding:8px 8px 7px;
+    border:1px solid rgba(18,82,90,.10);border-radius:24px;
+    background:rgba(255,255,255,.90);
+    box-shadow:0 16px 40px rgba(20,80,90,.16);
+    backdrop-filter:blur(18px);
+    z-index:30;
+  }
+  .tab-item{
+    flex:1;min-width:0;border:0;background:none;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:3px 0;color:#8ba0a5;font-size:10px;font-weight:600;
+  }
+  .tab-item .icon{width:21px;height:21px}
+  .tab-item.active{color:#008f88}
+  .tab-center{flex:0 0 70px;position:relative}
+  .tab-center-btn{
+    width:54px;height:54px;border-radius:50%;
+    display:grid;place-items:center;margin-top:-25px;
+    background:linear-gradient(145deg,#2bd2c3,#00a49b);color:#fff;
+    border:4px solid #f3fbfa;
+    box-shadow:0 10px 22px rgba(0,164,155,.30);
+  }
+  .tab-center-btn .icon{width:24px;height:24px}
+  .tab-center span:last-child{color:#008f88;font-weight:700}
+  body{padding-bottom:86px}
+  .toast{bottom:calc(94px + env(safe-area-inset-bottom))}
+  .footer{padding-bottom:14px}
+}
+@media (max-width:640px){
+  .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .quick-entry{padding:12px 10px}
+  .quick-entry b{font-size:12.5px}
+  .quick-entry small{font-size:10px}
+  .device-grid,.scene-grid{gap:9px}
+  .device-card,.scene-card{padding:13px}
+  .section-head h3{font-size:17px}
+}
+@media (max-width:420px){
+  .brand p{font-size:11px}
+  .brand .eyebrow{font-size:9.5px}
+  .hero-card{padding:17px}
+  .hero-card h2{font-size:25px}
+  .hero-actions .btn{flex:1 1 auto}
+  .quick-entry b{font-size:12px}
+  .quick-entry small{display:none}
+  .device-card h4{font-size:13px}
+  .device-card p{font-size:10.5px}
+  .scene-card{min-height:106px}
+  .scene-card b{font-size:12.5px}
+  .scene-card small{font-size:10px}
+  .dpad{padding:9px}
+  .power-btn{min-height:62px}
+}
+#home,#devices,#scenes,#remote,#viewer{scroll-margin-top:12px}
+.tab-center.active .tab-center-btn{
+  transform:translateY(-2px);
+  box-shadow:0 0 0 5px rgba(0,164,155,.13),0 12px 24px rgba(0,164,155,.32);
+}
+@media (max-width:980px){
+  body{background-attachment:scroll}
+  .card,.tabbar,.icon-btn{backdrop-filter:none}
+}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.4.36.75.66 1 .3.25.68.4 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.6z"></path>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+    <path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24">
+    <path d="M20 11a8 8 0 1 0-2.3 6.7"></path><path d="M20 4v7h-7"></path>
+  </symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24">
+    <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path>
+  </symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24">
+    <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+    <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"></path>
+  </symbol>
+  <symbol id="i-power" viewBox="0 0 24 24">
+    <path d="M12 3v9"></path><path d="M6.4 6.4a8 8 0 1 0 11.2 0"></path>
+  </symbol>
+  <symbol id="i-input" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="12" rx="2"></rect>
+    <path d="M8 21h8M12 17v4M8 11h8M8 9l-2 2 2 2"></path>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"></circle>
+    <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"></circle>
+    <circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"></circle>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6 6 18"></path>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24">
+    <path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M9 21v-6h6v6"></path>
+  </symbol>
+  <symbol id="i-remote" viewBox="0 0 24 24">
+    <rect x="7" y="2" width="10" height="20" rx="4"></rect>
+    <circle cx="12" cy="8" r="1.6"></circle>
+    <path d="M10 13h4M10 17h4"></path>
+  </symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="12" rx="2"></rect>
+    <path d="M8 21h8M12 17v4"></path>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24">
+    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </symbol>
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <rect x="4" y="6" width="16" height="12" rx="3"></rect>
+    <path d="M8 18v2M16 18v2M9 10h6"></path>
+  </symbol>
+  <symbol id="i-device" viewBox="0 0 24 24">
+    <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+    <path d="M8 7h8M8 11h8M8 15h5"></path>
+  </symbol>
+  <symbol id="i-scene" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.5"></circle>
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"></path>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"></path>
+  </symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24">
+    <path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16z"></path>
+    <path d="M4 21c3-6 7-9 12-11"></path>
+  </symbol>
+  <symbol id="i-video" viewBox="0 0 24 24">
+    <rect x="3" y="6" width="12" height="12" rx="2"></rect>
+    <path d="m15 10 6-3v10l-6-3"></path>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24">
+    <path d="m9 6 6 6-6 6"></path>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge" aria-hidden="true">家</div>
+    <div class="brand-text">
+      <p class="eyebrow">我的家 · 客厅</p>
+      <h1>爱家遥控</h1>
+      <p id="deviceSub">长虹电视 · 腾讯极光盒子 6SE</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnShare" type="button" aria-label="分享给家人" title="分享给家人">
+      <svg class="icon"><use href="#i-share"></use></svg>
+    </button>
+    <button class="icon-btn" id="btnSettings" type="button" aria-label="连接设置" title="连接设置">
+      <svg class="icon"><use href="#i-settings"></use></svg>
+    </button>
+  </div>
+</header>
+
+<div class="banner hidden" id="httpsBanner">
+  <div class="banner-text">
+    <strong>HTTPS 页面连不上 http:// 盒子</strong>
+    6SE 用 box-agent 直接打开 <code>https://…ts.net/</code>；老 3C 才需要本地 HTML 或隧道。
+  </div>
+  <button class="btn ghost small" id="btnHttpsHelp" type="button">查看办法</button>
+  <button class="icon-btn" id="btnHttpsClose" type="button" aria-label="关闭提示">
+    <svg class="icon"><use href="#i-close"></use></svg>
+  </button>
+</div>
+
+<main class="layout">
+  <section class="home" id="home" aria-label="爱家首页">
+    <div class="home-head">
+      <div class="room-picker">
+        <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+        我的家 <b>客厅</b>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+      </div>
+      <div class="home-status checking" id="homeStatusBox">
+        <span class="status-dot"></span>
+        <span id="homeStatus">正在检测设备</span>
+      </div>
+    </div>
+
+    <div class="room-tabs" role="tablist" aria-label="首页分区">
+      <button class="room-tab active" type="button" role="tab" aria-selected="true" data-action="home">全屋</button>
+      <button class="room-tab" type="button" role="tab" aria-selected="false" data-action="devices">客厅</button>
+      <button class="room-tab" type="button" role="tab" aria-selected="false" data-action="scenes">场景</button>
+      <button class="room-tab" type="button" role="tab" aria-selected="false" data-action="remote">遥控</button>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-copy">
+        <span class="hero-tag">客厅 · 长虹电视</span>
+        <h2>欢迎回家，<br>电视已经准备好了</h2>
+        <p>极光盒子 6SE 在线时，家人可以直接按键、打字、看画面；默认省电快照，不看不耗流量。</p>
+        <div class="hero-actions">
+          <button class="btn primary" type="button" data-action="remote">
+            <svg class="icon"><use href="#i-remote"></use></svg>进入遥控
+          </button>
+          <button class="btn ghost" type="button" data-action="screen">
+            <svg class="icon"><use href="#i-eye"></use></svg>看画面
+          </button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-glow"></div>
+        <div class="art-tv">
+          <div class="art-screen">
+            <span class="art-hdmi">HDMI 1</span>
+            <b>客厅</b>
+            <small>极光盒子 6SE</small>
+          </div>
+        </div>
+        <div class="art-stand"></div>
+      </div>
+    </div>
+
+    <div class="quick-grid" aria-label="快捷入口">
+      <button class="quick-entry" type="button" data-action="remote">
+        <span class="entry-ico"><svg class="icon"><use href="#i-remote"></use></svg></span>
+        <b>遥控器</b><small>方向 / OK / 返回</small>
+      </button>
+      <button class="quick-entry" type="button" data-action="screen">
+        <span class="entry-ico blue"><svg class="icon"><use href="#i-eye"></use></svg></span>
+        <b>看画面</b><small>省电快照</small>
+      </button>
+      <button class="quick-entry" type="button" data-action="tv-power">
+        <span class="entry-ico amber"><svg class="icon"><use href="#i-power"></use></svg></span>
+        <b>电视开关</b><small>红外遥控</small>
+      </button>
+      <button class="quick-entry" type="button" data-action="source">
+        <span class="entry-ico green"><svg class="icon"><use href="#i-input"></use></svg></span>
+        <b>信号源</b><small>切到 HDMI</small>
+      </button>
+      <button class="quick-entry" type="button" data-action="keyboard">
+        <span class="entry-ico"><svg class="icon"><use href="#i-keyboard"></use></svg></span>
+        <b>打字</b><small>搜索 / 输入</small>
+      </button>
+      <button class="quick-entry" type="button" data-action="more">
+        <span class="entry-ico rose"><svg class="icon"><use href="#i-more"></use></svg></span>
+        <b>更多</b><small>应用 / 盒子电源</small>
+      </button>
+    </div>
+
+    <section class="section" id="devices" aria-label="我的设备">
+      <div class="section-head">
+        <h3>我的设备</h3>
+        <span>客厅 · 2 台设备 + 2 个服务</span>
+      </div>
+      <div class="device-grid">
+        <article class="device-card">
+          <div class="device-top">
+            <span class="device-ico"><svg class="icon"><use href="#i-tv"></use></svg></span>
+            <span class="device-state">红外 / HDMI</span>
+          </div>
+          <h4>长虹电视</h4>
+          <p>客厅 · 老电视</p>
+          <button class="device-link" type="button" data-action="tv-power">开关电视 <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        </article>
+
+        <article class="device-card">
+          <div class="device-top">
+            <span class="device-ico blue"><svg class="icon"><use href="#i-box"></use></svg></span>
+            <span class="device-state">控制端</span>
+          </div>
+          <h4>极光盒子 6SE</h4>
+          <p>客厅 · 网线 / 小盒精灵</p>
+          <button class="device-link" type="button" data-action="remote">打开遥控 <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        </article>
+
+        <article class="device-card">
+          <div class="device-top">
+            <span class="device-ico green"><svg class="icon"><use href="#i-eye"></use></svg></span>
+            <span class="device-state" id="homeScreenStatus">画面未连接</span>
+          </div>
+          <h4>画面桥</h4>
+          <p>常开电脑 · ADB / ScreenStream</p>
+          <button class="device-link" type="button" data-action="screen">查看画面 <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        </article>
+
+        <article class="device-card">
+          <div class="device-top">
+            <span class="device-ico amber"><svg class="icon"><use href="#i-remote"></use></svg></span>
+            <span class="device-state">可选</span>
+          </div>
+          <h4>红外网关</h4>
+          <p>电视开关 / 信号源 / 音量</p>
+          <button class="device-link" type="button" data-action="settings">去配置 <svg class="icon"><use href="#i-chevron"></use></svg></button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="scenes" aria-label="智慧场景">
+      <div class="section-head">
+        <h3>智慧场景</h3>
+        <span>一键直达</span>
+      </div>
+      <div class="scene-grid">
+        <button class="scene-card" type="button" data-action="scene-elder">
+          <span class="scene-ico"><svg class="icon"><use href="#i-user"></use></svg></span>
+          <b>老人模式</b>
+          <small>大按钮 · 2 秒一张 · 后台暂停</small>
+        </button>
+        <button class="scene-card" type="button" data-action="scene-movie">
+          <span class="scene-ico"><svg class="icon"><use href="#i-tv"></use></svg></span>
+          <b>观影模式</b>
+          <small>打开极光TV · 连画面</small>
+        </button>
+        <button class="scene-card" type="button" data-action="scene-save">
+          <span class="scene-ico"><svg class="icon"><use href="#i-leaf"></use></svg></span>
+          <b>省电模式</b>
+          <small>断开画面 · 停止推流</small>
+        </button>
+        <button class="scene-card" type="button" data-action="scene-meeting">
+          <span class="scene-ico"><svg class="icon"><use href="#i-video"></use></svg></span>
+          <b>视频通话</b>
+          <small>腾讯会议 · 需外接主机</small>
+        </button>
+      </div>
+    </section>
+  </section>
+
+  <section class="viewer card" id="viewer" aria-label="电视画面">
+    <div class="viewer-head">
+      <div class="live-pill off" id="screenState"><span class="dot"></span><span>画面未连接</span></div>
+      <div class="viewer-tools">
+        <div class="seg" id="modeSeg" aria-label="画面模式">
+          <button type="button" data-mode="snapshot" class="active">省电</button>
+          <button type="button" data-mode="mjpeg">流畅</button>
+        </div>
+        <button class="tool-btn" id="btnRefresh" type="button" aria-label="刷新画面" title="刷新画面">
+          <svg class="icon"><use href="#i-refresh"></use></svg>
+        </button>
+        <button class="tool-btn" id="btnFullscreen" type="button" aria-label="全屏" title="全屏">
+          <svg class="icon"><use href="#i-expand"></use></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="screen-stage" id="screenStage">
+      <img id="screenImg" alt="电视实时画面">
+      <div class="screen-empty" id="screenEmpty">
+        <div class="tv-illus" aria-hidden="true"></div>
+        <h2 id="screenEmptyTitle">点一下，看看家里电视</h2>
+        <p id="screenEmptyText">默认用省电快照，1.5 秒一张；需要流畅画面可切到“流畅”。</p>
+        <button class="btn primary big" id="btnConnectScreen" type="button">连接画面</button>
+      </div>
+      <div class="screen-loading hidden" id="screenLoading">
+        <div class="spinner"></div>
+        <span>正在连接盒子…</span>
+      </div>
+      <button class="immersive-exit" id="btnExitImmersive" type="button">退出全屏</button>
+    </div>
+
+    <div class="viewer-foot">
+      <span id="screenHint">省电快照 · 不看时自动断开</span>
+      <button class="link-btn" id="btnDisconnectScreen" type="button">断开省电</button>
+    </div>
+  </section>
+
+  <section class="remote card" id="remote" aria-label="遥控器">
+    <div class="remote-head">
+      <div>
+        <h2>遥控器</h2>
+        <p>按住方向键可连续移动</p>
+      </div>
+      <div class="conn checking" id="controlState"><span class="dot"></span><span>检测中</span></div>
+    </div>
+
+    <div class="power-grid">
+      <button class="power-btn tv" type="button" data-ir="power">
+        <span class="power-ico"><svg class="icon"><use href="#i-power"></use></svg></span>
+        <span><strong>电视开关</strong><small>红外 · 切换</small></span>
+      </button>
+      <button class="power-btn source" type="button" data-ir="source">
+        <span class="power-ico"><svg class="icon"><use href="#i-input"></use></svg></span>
+        <span><strong>信号源</strong><small>切到 HDMI</small></span>
+      </button>
+    </div>
+
+    <div class="dpad" id="dpad" aria-label="方向键">
+      <button class="dpad-btn up" type="button" data-key="KEYCODE_DPAD_UP" data-hold aria-label="上">▲</button>
+      <button class="dpad-btn left" type="button" data-key="KEYCODE_DPAD_LEFT" data-hold aria-label="左">◀</button>
+      <button class="dpad-btn ok" type="button" data-key="KEYCODE_DPAD_CENTER" aria-label="确定">OK</button>
+      <button class="dpad-btn right" type="button" data-key="KEYCODE_DPAD_RIGHT" data-hold aria-label="右">▶</button>
+      <button class="dpad-btn down" type="button" data-key="KEYCODE_DPAD_DOWN" data-hold aria-label="下">▼</button>
+    </div>
+
+    <div class="key-row">
+      <button class="key-btn" type="button" data-key="KEYCODE_BACK">返回</button>
+      <button class="key-btn" type="button" data-key="KEYCODE_HOME">主页</button>
+      <button class="key-btn" type="button" data-key="KEYCODE_MENU">菜单</button>
+    </div>
+
+    <div class="volume-row">
+      <button class="key-btn" type="button" data-key="KEYCODE_VOLUME_DOWN" data-hold>音量 −</button>
+      <button class="key-btn" type="button" data-key="KEYCODE_VOLUME_MUTE">静音</button>
+      <button class="key-btn" type="button" data-key="KEYCODE_VOLUME_UP" data-hold>音量 ＋</button>
+    </div>
+    <div class="volume-hint" id="volumeHint">音量：电视（红外）</div>
+
+    <div class="quick-row">
+      <button class="quick-btn" id="btnKeyboard" type="button">
+        <svg class="icon"><use href="#i-keyboard"></use></svg> 打字
+      </button>
+      <button class="quick-btn" id="btnNumbers" type="button">123 数字</button>
+      <button class="quick-btn" id="btnMore" type="button">
+        <svg class="icon"><use href="#i-more"></use></svg> 更多
+      </button>
+    </div>
+
+    <div class="hint-card">
+      <strong>给家人的提示</strong>
+      <p>先点“连接画面”确认电视开着；按键没反应，点右上角齿轮检查地址。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>多人可同时打开 · 命令只在你的设备和盒子之间传输</span>
+  <span><button class="link-btn" id="btnHelp" type="button">安装与帮助</button> · v1.1</span>
+</footer>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button class="tab-item active" type="button" data-action="home">
+    <svg class="icon"><use href="#i-home"></use></svg><span>首页</span>
+  </button>
+  <button class="tab-item" type="button" data-action="devices">
+    <svg class="icon"><use href="#i-device"></use></svg><span>设备</span>
+  </button>
+  <button class="tab-center" type="button" data-action="remote" aria-label="遥控器">
+    <span class="tab-center-btn"><svg class="icon"><use href="#i-remote"></use></svg></span>
+    <span>遥控</span>
+  </button>
+  <button class="tab-item" type="button" data-action="scenes">
+    <svg class="icon"><use href="#i-scene"></use></svg><span>场景</span>
+  </button>
+  <button class="tab-item" type="button" data-action="settings">
+    <svg class="icon"><use href="#i-settings"></use></svg><span>我的</span>
+  </button>
+</nav>
+
+<div class="sheet-mask" id="sheetMask"></div>
+
+<section class="sheet" id="sheetSettings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <div>
+      <h2 id="settingsTitle">连接设置</h2>
+      <p>填盒子在局域网里的地址</p>
+    </div>
+    <div class="sheet-head-actions">
+      <button class="btn primary small" id="btnSaveSettingsTop" type="button">保存</button>
+      <button class="sheet-close" type="button" data-close aria-label="关闭">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="first-run hidden" id="firstRunNote">第一次使用：先看盒子“设置→关于→Android 版本”，再装对应 APK；4.4 和 5.0+ 的装法不同。</div>
+
+  <div class="field">
+    <label for="inpControl">控制服务（小盒精灵）</label>
+    <input id="inpControl" type="url" inputmode="url" placeholder="http://192.168.1.60:9978" autocomplete="off" spellcheck="false">
+    <small>盒子打开小盒精灵后，主界面会显示这个地址，端口默认 9978。</small>
+  </div>
+
+  <div class="field">
+    <label for="inpScreen">画面服务（ScreenStream / ADB 桥）</label>
+    <input id="inpScreen" type="url" inputmode="url" placeholder="http://192.168.1.50:8088" autocomplete="off" spellcheck="false">
+    <small>Android 5.0+ 填盒子的 8080（ScreenStream）；Android 4.4 填电脑上的 ADB 桥 8088。会自动补 /stream.mjpeg，省电模式改用 /stream.jpeg。</small>
+  </div>
+
+  <div class="field">
+    <label for="inpIr">红外网关（可选，控制老电视开关/信号源）</label>
+    <input id="inpIr" type="url" inputmode="url" placeholder="http://192.168.1.61" autocomplete="off" spellcheck="false">
+    <small>没有就先留空；电视开关按钮会提示。接口约定见 README。</small>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="selVolume">音量键控制</label>
+      <select id="selVolume">
+        <option value="tv">电视（红外）</option>
+        <option value="box">盒子（安卓）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="selMode">画面模式</label>
+      <select id="selMode">
+        <option value="snapshot">省电快照</option>
+        <option value="mjpeg">流畅视频</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="selIdle">无操作自动断开</label>
+      <select id="selIdle">
+        <option value="0">不自动断开</option>
+        <option value="5">5 分钟</option>
+        <option value="10">10 分钟</option>
+        <option value="20">20 分钟</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="selSnap">快照间隔</label>
+      <select id="selSnap">
+        <option value="1">1 秒</option>
+        <option value="1.5">1.5 秒</option>
+        <option value="2">2 秒</option>
+        <option value="3">3 秒</option>
+      </select>
+    </div>
+  </div>
+
+  <label class="check"><input id="chkAuto" type="checkbox"> 打开页面自动连接画面</label>
+  <label class="check"><input id="chkPause" type="checkbox"> 切到后台时暂停画面</label>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="app1Name">快捷应用 1</label>
+      <input id="app1Name" type="text" placeholder="极光TV" autocomplete="off">
+      <input id="app1Pkg" type="text" placeholder="com.ktcp.video" autocomplete="off" spellcheck="false" style="margin-top:7px" aria-label="快捷应用 1 包名">
+    </div>
+    <div class="field">
+      <label for="app2Name">快捷应用 2</label>
+      <input id="app2Name" type="text" placeholder="设置" autocomplete="off">
+      <input id="app2Pkg" type="text" placeholder="com.android.settings" autocomplete="off" spellcheck="false" style="margin-top:7px" aria-label="快捷应用 2 包名">
+    </div>
+  </div>
+
+  <div class="settings-status" id="settingsStatus"></div>
+
+  <div class="btn-row">
+    <button class="btn primary" id="btnSaveSettings" type="button">保存</button>
+    <button class="btn ghost" id="btnTestControl" type="button">测试控制</button>
+    <button class="btn ghost" id="btnTestScreen" type="button">测试画面</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn ghost" id="btnResetSettings" type="button">恢复默认</button>
+    <a class="btn ghost" href="apk/TVRemoteIME-1.4.1-Android4.4.apk" download>小盒精灵 4.4 版</a>
+    <a class="btn ghost" href="apk/TVRemoteIME-2.5.0-Android5+.apk" download>小盒精灵 5+ 版</a>
+    <a class="btn ghost" href="apk/ScreenStream-3.10.6-Android5+.apk" download>ScreenStream 5+</a>
+  </div>
+
+  <p class="fineprint">提示：GitHub Pages 是 HTTPS。6SE 用 <code>?gateway=https://…ts.net/</code> 打开，或直接打开盒子 HTTPS 页；老 3C 才需要本地 HTML/隧道。详见 README。</p>
+</section>
+
+<section class="sheet" id="sheetKeyboard" role="dialog" aria-modal="true" aria-labelledby="keyboardTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <div>
+      <h2 id="keyboardTitle">给电视打字</h2>
+      <p>先在电视上把光标放到搜索框/输入框，再在这里输入</p>
+    </div>
+    <button class="sheet-close" type="button" data-close aria-label="关闭">
+      <svg class="icon"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <textarea id="txtInput" rows="3" maxlength="200" placeholder="例如：新闻联播"></textarea>
+  <div class="chips" id="phraseChips">
+    <button type="button" data-phrase="新闻联播">新闻联播</button>
+    <button type="button" data-phrase="中央一台">中央一台</button>
+    <button type="button" data-phrase="声音大一点">声音大一点</button>
+    <button type="button" data-phrase="帮我打开极光TV">帮我打开极光TV</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn primary" id="btnSendText" type="button">发送到电视</button>
+    <button class="btn ghost" type="button" data-close>取消</button>
+  </div>
+  <p class="fineprint">需要把小盒精灵设为默认输入法，或在盒子上开启 ADB 调试。</p>
+</section>
+
+<section class="sheet" id="sheetNumbers" role="dialog" aria-modal="true" aria-labelledby="numbersTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <div>
+      <h2 id="numbersTitle">数字键</h2>
+      <p>换台、输入数字时用</p>
+    </div>
+    <button class="sheet-close" type="button" data-close aria-label="关闭">
+      <svg class="icon"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <div class="num-grid">
+    <button class="key-btn" type="button" data-key="KEYCODE_1">1</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_2">2</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_3">3</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_4">4</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_5">5</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_6">6</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_7">7</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_8">8</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_9">9</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_CHANNEL_DOWN">频道 −</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_0">0</button>
+    <button class="key-btn" type="button" data-key="KEYCODE_CHANNEL_UP">频道 ＋</button>
+  </div>
+  <div class="btn-row">
+    <button class="btn ghost" type="button" data-key="KEYCODE_DEL">退格</button>
+    <button class="btn primary" type="button" data-key="KEYCODE_DPAD_CENTER">确定</button>
+  </div>
+</section>
+
+<section class="sheet" id="sheetMore" role="dialog" aria-modal="true" aria-labelledby="moreTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <div>
+      <h2 id="moreTitle">更多功能</h2>
+      <p>播放、应用和盒子电源</p>
+    </div>
+    <button class="sheet-close" type="button" data-close aria-label="关闭">
+      <svg class="icon"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+
+  <div class="more-section" style="margin-top:12px">
+    <h3>播放控制</h3>
+    <div class="play-grid">
+      <button class="key-btn" type="button" data-key="KEYCODE_MEDIA_REWIND">快退</button>
+      <button class="key-btn" type="button" data-key="KEYCODE_MEDIA_PLAY_PAUSE">播放/暂停</button>
+      <button class="key-btn" type="button" data-key="KEYCODE_MEDIA_FAST_FORWARD">快进</button>
+    </div>
+  </div>
+
+  <div class="more-section">
+    <h3>快捷应用</h3>
+    <div class="app-list" id="appList"></div>
+    <div class="btn-row">
+      <button class="btn ghost" id="btnEditApps" type="button">编辑快捷应用</button>
+    </div>
+  </div>
+
+  <div class="more-section">
+    <h3>盒子电源</h3>
+    <button class="btn danger wide" id="btnBoxPower" type="button">盒子休眠 / 唤醒</button>
+    <p class="danger-note">盒子休眠后网页会失联，无法远程唤醒；老人看电视期间不建议关盒子。盒子待机约 1–2W，保持常开更省心。</p>
+  </div>
+
+  <div class="more-section">
+    <h3>画面</h3>
+    <div class="btn-row">
+      <button class="btn ghost" id="btnMoreRefresh" type="button">刷新画面</button>
+      <button class="btn ghost" id="btnMoreDisconnect" type="button">断开省电</button>
+    </div>
+  </div>
+
+  <div class="more-section">
+    <h3>安装包</h3>
+    <div class="btn-row">
+      <a class="btn ghost" href="apk/TVRemoteIME-1.4.1-Android4.4.apk" download>小盒精灵 4.4</a>
+      <a class="btn ghost" href="apk/TVRemoteIME-2.5.0-Android5+.apk" download>小盒精灵 5+</a>
+      <a class="btn ghost" href="apk/ScreenStream-3.10.6-Android5+.apk" download>ScreenStream</a>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="sheetHelp" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+  <div class="sheet-head">
+    <div>
+      <h2 id="helpTitle">安装与帮助</h2>
+      <p>第一次用，按下面顺序来</p>
+    </div>
+    <button class="sheet-close" type="button" data-close aria-label="关闭">
+      <svg class="icon"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+
+  <details class="help-item" open>
+    <summary>1. 先确认 Android 版本，再装 APK</summary>
+    <div class="help-body">
+      <p><strong>第一步：</strong>盒子“设置 → 关于 → Android 版本”。6SE 是 Android 10；如果是老款 3C 才是 Android 4.4，以盒子实际显示为准。</p>
+      <p><strong>如果是 Android 4.4：</strong></p>
+      <ul>
+        <li>只装 <a href="apk/TVRemoteIME-1.4.1-Android4.4.apk" download>小盒精灵 TVRemoteIME 1.4.1（4.4 版）</a>，负责按键和打字。</li>
+        <li>4.4 没有系统录屏 API，ScreenStream 装不上。画面要在常开的电脑/树莓派上跑 <a href="bridge/adb_screen_bridge.py" download>ADB 画面桥</a>，Windows 双击 <a href="bridge/start-bridge.bat" download>start-bridge.bat</a>，树莓派用 <a href="bridge/start-bridge.sh" download>start-bridge.sh</a>。</li>
+        <li>如果小盒精灵 1.4.1 装不上，控制地址也可以先填 ADB 桥的 8088；但中文输入要盒子装 ADBKeyboard，优先修小盒精灵。</li>
+        <li>没有常开电脑的话，4.4 只剩 HDMI 采集卡或 root 两条路，成本和折腾都更高。</li>
+      </ul>
+      <p><strong>如果是 Android 5.0+：</strong></p>
+      <ul>
+        <li>装 <a href="apk/TVRemoteIME-2.5.0-Android5+.apk" download>小盒精灵 2.5.0</a> + <a href="apk/ScreenStream-3.10.6-Android5+.apk" download>ScreenStream 3.10.6</a>。</li>
+        <li>ScreenStream 允许录屏后点开始；盒子插网线时，要在设置里关掉“仅 WiFi”，否则不会启动。</li>
+      </ul>
+      <p>装 APK：拷到 U 盘插盒子，用文件管理器打开；提示“未知来源”时允许。装完打开小盒精灵，按提示启用并设为默认输入法。</p>
+      <p class="warn">小盒精灵 1.4.1 和 2.5.0 包名相同但签名不同，不能覆盖安装；换版本要先卸载旧的。</p>
+    </div>
+  </details>
+
+  <details class="help-item" id="helpHttps">
+    <summary>2. 为什么 GitHub Pages 连不上盒子</summary>
+    <div class="help-body">
+      <p>GitHub Pages 是 <code>https://</code>，浏览器不允许它直接访问 <code>http://192.168.x.x</code>，这叫混合内容拦截。</p>
+      <p>三个办法，按省事程度排：</p>
+      <ul>
+        <li><strong>6SE 推荐：</strong>盒子里跑 <code>box-agent</code>（Tailscale tsnet），直接打开它给出的 <code>https://…ts.net/</code>；GitHub Pages 用 <code>?gateway=https://…ts.net/</code> 也能跨域调用。</li>
+        <li><strong>家里用：</strong>把本页 <code>index.html</code> 下载到电脑/手机，直接双击打开（地址栏是 <code>file://</code>），再填盒子 IP。</li>
+        <li><strong>老 3C：</strong>用 Cloudflare Tunnel（或电脑上的 Tailscale Serve）把 9978、画面端口（5.0+ 是 8080，4.4 是电脑上的 8088）变成 HTTPS 地址，再把本页设置里填成 <code>https://</code> 地址。</li>
+      </ul>
+      <p>不要把 9978 直接映射到公网：小盒精灵没有登录密码，谁拿到地址谁就能控制。</p>
+    </div>
+  </details>
+
+  <details class="help-item">
+    <summary>3. 按键没反应 / 画面打不开</summary>
+    <div class="help-body">
+      <ul>
+        <li>确认手机/电脑和盒子在同一个局域网，盒子插网线也可以。</li>
+        <li>小盒精灵主界面看实际地址和端口（默认 <code>9978</code>，被占用时可能变成 9979）。</li>
+        <li>点“测试控制”能通，但按键没反应：把小盒精灵设为默认输入法；或在盒子开发者选项里开 ADB 调试。</li>
+        <li>画面打不开：Android 5.0+ 先在电脑浏览器打开 <code>http://盒子IP:8080/</code>，能看到 ScreenStream 页面；Android 4.4 打开 <code>http://电脑IP:8088/health</code>，看 <code>ok</code> 是否为 true、<code>last_error</code> 写了什么。</li>
+        <li>4.4 装 ScreenStream 提示“解析失败/不兼容”是正常的，它最低要 Android 5.0；请改用 ADB 桥。</li>
+        <li>画面很卡：ScreenStream 把分辨率降到 50%、帧率 5、画质 40–60；ADB 桥把 <code>--fps</code> 降到 1、<code>--width</code> 降到 960、<code>--quality</code> 降到 55。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="help-item">
+    <summary>4. 给老人用的建议</summary>
+    <div class="help-body">
+      <ul>
+        <li>盒子桌面只留“直播 / 极光TV / 设置”三个大图标，别放一堆 App。</li>
+        <li>把小盒精灵加入自启动/白名单；5.0+ 再把 ScreenStream 加入，避免被系统清理。</li>
+        <li>电视遥控器上用贴纸标出“开/关、音量、信号源”，和网页按钮对应。</li>
+        <li>网页默认是省电快照，1.5 秒一张；需要手把手教操作时再切“流畅”。</li>
+        <li>不想看时点“断开省电”，盒子会停止推流。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="help-item">
+    <summary>5. 低功耗怎么设</summary>
+    <div class="help-body">
+      <p>盒子常开待机约 1–2W，电视待机约 2–3W，比反复开关机更省心。真正费电的是屏幕和持续推流。</p>
+      <ul>
+        <li>ScreenStream / ADB 桥：分辨率 50%、帧率 5、画质 40–60，只在看的时候开；ADB 桥无人观看 60 秒会自动停止抓帧。</li>
+        <li>本页：默认“省电快照”，开“切到后台暂停”，无操作 10 分钟自动断开。</li>
+        <li>电视：降低背光/亮度，开睡眠定时；老电视用红外关到待机。</li>
+        <li>长期不看：用带计量的智能插座断电，或直接拔插头。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="help-item" id="helpMeeting">
+    <summary>6. 视频通话 / 腾讯会议</summary>
+    <div class="help-body">
+      <p>极光盒子 6SE 只有 1GB 内存，腾讯会议 Rooms TV 版要求 Android 8.0+、内存至少 3GB，装不上也跑不动。</p>
+      <p>可行路线是“盒子继续管看电视，视频通话外挂一台设备”：</p>
+      <ul>
+        <li>一台 4GB+ 内存的 Android TV 盒子/迷你主机，装腾讯会议，HDMI 接电视另一个口。</li>
+        <li>或一台小型 Windows 迷你主机（N100/8GB），电视当显示器，腾讯会议 Windows 版最稳。</li>
+        <li>老人端只保留一个“接听”大按钮；家属用手机/电脑发起会议。</li>
+      </ul>
+      <p>这一步要等前面的遥控稳了再加，别让老人同时学两套遥控。</p>
+    </div>
+  </details>
+
+  <details class="help-item">
+    <summary>7. 电视开关机（老长虹）</summary>
+    <div class="help-body">
+      <p>老长虹通常不支持 HDMI-CEC，盒子无法直接关电视。两条路：</p>
+      <ul>
+        <li><strong>红外网关：</strong>ESP32 + 红外发射管，放在电视前方，学习原遥控的电源/信号源/音量码。本页会请求 <code>GET /tv?key=power</code>（还支持 <code>source / vol_up / vol_down / mute</code>）。</li>
+        <li><strong>智能插座：</strong>直接给电视断电/通电。便宜，但部分老电视通电后不会自动亮屏，需要再按一次电源。</li>
+      </ul>
+      <p>盒子本身建议常开：它休眠后 9978 服务就停了，网页无法远程唤醒。</p>
+    </div>
+  </details>
+
+  <p class="fineprint">安装包：小盒精灵 2.5.0（6SE / Android 5+）、小盒精灵 1.4.1（老 3C / Android 4.4）、ScreenStream 3.10.6（6SE / Android 5+）。6SE 的盒内 Tailscale + HTTPS 用 <code>box-agent</code>；ADB 桥只给老 3C。校验值见 <a href="apk/SHA256.txt" download>apk/SHA256.txt</a>。</p>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const STORAGE_KEY = 'tvRemote.config.v1';
+  const DEFAULT_APPS = [
+    { name: '极光TV', pkg: 'com.ktcp.video' },
+    { name: '设置', pkg: 'com.android.settings' }
+  ];
+  const DEFAULTS = {
+    controlBase: '',
+    screenUrl: '',
+    irBase: '',
+    volumeTarget: 'tv',
+    screenMode: 'snapshot',
+    snapshotSeconds: 1.5,
+    autoConnect: true,
+    idleMinutes: 10,
+    pauseWhenHidden: true,
+    apps: DEFAULT_APPS
+  };
+
+  const clone = (value) => JSON.parse(JSON.stringify(value));
+
+  function loadConfig() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    } catch (err) {
+      saved = null;
+    }
+    const cfg = clone(DEFAULTS);
+    if (saved && typeof saved === 'object') {
+      ['controlBase', 'screenUrl', 'irBase'].forEach((key) => {
+        if (typeof saved[key] === 'string') cfg[key] = saved[key];
+      });
+      if (saved.volumeTarget === 'tv' || saved.volumeTarget === 'box') cfg.volumeTarget = saved.volumeTarget;
+      if (saved.screenMode === 'snapshot' || saved.screenMode === 'mjpeg') cfg.screenMode = saved.screenMode;
+      if ([1, 1.5, 2, 3].includes(Number(saved.snapshotSeconds))) cfg.snapshotSeconds = Number(saved.snapshotSeconds);
+      if (typeof saved.autoConnect === 'boolean') cfg.autoConnect = saved.autoConnect;
+      if ([0, 5, 10, 20].includes(Number(saved.idleMinutes))) cfg.idleMinutes = Number(saved.idleMinutes);
+      if (typeof saved.pauseWhenHidden === 'boolean') cfg.pauseWhenHidden = saved.pauseWhenHidden;
+      if (Array.isArray(saved.apps)) {
+        cfg.apps = saved.apps
+          .filter((app) => app && typeof app.name === 'string' && typeof app.pkg === 'string')
+          .slice(0, 2);
+      }
+    }
+    if (!cfg.apps.length) cfg.apps = clone(DEFAULT_APPS);
+    return cfg;
+  }
+
+  const hasSavedConfig = (() => {
+    try {
+      return Boolean(localStorage.getItem(STORAGE_KEY));
+    } catch (err) {
+      return false;
+    }
+  })();
+
+  const state = {
+    cfg: loadConfig(),
+    control: 'unknown',
+    screen: {
+      active: false,
+      token: 0,
+      retryTimer: null,
+      snapTimer: null,
+      loadTimer: null,
+      snapBusy: false,
+      wasActiveBeforeHidden: false,
+      seq: 0
+    },
+    cmdChain: Promise.resolve(),
+    idleTimer: null,
+    lastMark: 0
+  };
+
+  const el = {
+    viewer: $('#viewer'),
+    screenStage: $('#screenStage'),
+    screenImg: $('#screenImg'),
+    screenEmpty: $('#screenEmpty'),
+    screenEmptyTitle: $('#screenEmptyTitle'),
+    screenEmptyText: $('#screenEmptyText'),
+    btnConnectScreen: $('#btnConnectScreen'),
+    screenLoading: $('#screenLoading'),
+    screenState: $('#screenState'),
+    screenHint: $('#screenHint'),
+    btnDisconnectScreen: $('#btnDisconnectScreen'),
+    btnRefresh: $('#btnRefresh'),
+    btnFullscreen: $('#btnFullscreen'),
+    btnExitImmersive: $('#btnExitImmersive'),
+    modeSeg: $('#modeSeg'),
+    controlState: $('#controlState'),
+    homeStatusBox: $('#homeStatusBox'),
+    homeStatus: $('#homeStatus'),
+    homeScreenStatus: $('#homeScreenStatus'),
+    volumeHint: $('#volumeHint'),
+    btnSettings: $('#btnSettings'),
+    btnShare: $('#btnShare'),
+    btnKeyboard: $('#btnKeyboard'),
+    btnNumbers: $('#btnNumbers'),
+    btnMore: $('#btnMore'),
+    btnHelp: $('#btnHelp'),
+    httpsBanner: $('#httpsBanner'),
+    btnHttpsHelp: $('#btnHttpsHelp'),
+    btnHttpsClose: $('#btnHttpsClose'),
+    sheetMask: $('#sheetMask'),
+    settingsStatus: $('#settingsStatus'),
+    firstRunNote: $('#firstRunNote'),
+    inpControl: $('#inpControl'),
+    inpScreen: $('#inpScreen'),
+    inpIr: $('#inpIr'),
+    selVolume: $('#selVolume'),
+    selMode: $('#selMode'),
+    selIdle: $('#selIdle'),
+    selSnap: $('#selSnap'),
+    chkAuto: $('#chkAuto'),
+    chkPause: $('#chkPause'),
+    app1Name: $('#app1Name'),
+    app1Pkg: $('#app1Pkg'),
+    app2Name: $('#app2Name'),
+    app2Pkg: $('#app2Pkg'),
+    appList: $('#appList'),
+    txtInput: $('#txtInput'),
+    toast: $('#toast')
+  };
+
+  function normalizeBase(value) {
+    let raw = String(value || '').trim();
+    if (!raw) return '';
+    if (!/^https?:\/\//i.test(raw)) raw = 'http://' + raw;
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+      const path = url.pathname.replace(/\/+$/, '');
+      return url.origin + path;
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function normalizeScreen(value) {
+    let raw = String(value || '').trim();
+    if (!raw) return '';
+    if (!/^https?:\/\//i.test(raw)) raw = 'http://' + raw;
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+      if (!url.pathname || url.pathname === '/') {
+        url.pathname = '/stream.mjpeg';
+      } else if (/\/$/.test(url.pathname)) {
+        url.pathname = url.pathname + 'stream.mjpeg';
+      }
+      return url.toString().replace(/\/+$/, '');
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function streamUrl(mode = state.cfg.screenMode) {
+    let url = state.cfg.screenUrl;
+    if (!url) return '';
+    if (mode === 'snapshot') {
+      url = url.replace(/stream\.mjpeg(\?|$)/i, 'stream.jpeg$1');
+    } else {
+      url = url.replace(/stream\.jpeg(\?|$)/i, 'stream.mjpeg$1');
+    }
+    return url;
+  }
+
+  function withCache(url) {
+    if (!url) return '';
+    return url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+  }
+
+  function isMixed(url) {
+    return location.protocol === 'https:' && /^http:\/\//i.test(url);
+  }
+
+  function toast(message, type = '') {
+    el.toast.textContent = message;
+    el.toast.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      el.toast.className = 'toast';
+    }, type === 'error' ? 4200 : 2600);
+  }
+
+  function setControl(kind, label) {
+    state.control = kind;
+    el.controlState.className = 'conn ' + kind;
+    const text = el.controlState.querySelector('span:last-child');
+    if (text) text.textContent = label;
+    if (el.homeStatusBox) {
+      el.homeStatusBox.className = 'home-status ' + kind;
+      if (el.homeStatus) el.homeStatus.textContent = label;
+    }
+  }
+
+  function markControl(ok) {
+    const now = Date.now();
+    if (now - state.lastMark < 600) return;
+    state.lastMark = now;
+    setControl(ok ? 'online' : 'offline', ok ? '控制服务在线' : '控制服务离线');
+  }
+
+  async function probe(url, timeout = 4500) {
+    if (!url) return false;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+      return true;
+    } catch (err) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function probeControl(silent = false) {
+    if (!state.cfg.controlBase) {
+      setControl('offline', '未配置');
+      return false;
+    }
+    if (!silent) setControl('checking', '检测中');
+    const ok = await probe(state.cfg.controlBase + '/version', 4500);
+    setControl(ok ? 'online' : 'offline', ok ? '控制服务在线' : '控制服务离线');
+    return ok;
+  }
+
+  function postForm(path, data) {
+    if (!state.cfg.controlBase) {
+      toast('先在设置里填盒子地址');
+      openSheet('sheetSettings');
+      return Promise.reject(new Error('no-control-base'));
+    }
+    const body = new URLSearchParams(data).toString();
+    return fetch(state.cfg.controlBase + path, {
+      method: 'POST',
+      mode: 'no-cors',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    }).then(() => {
+      markControl(true);
+    }).catch((err) => {
+      markControl(false);
+      throw err;
+    });
+  }
+
+  function enqueue(fn) {
+    state.cmdChain = state.cmdChain.then(fn).catch(() => {});
+    return state.cmdChain;
+  }
+
+  function sendKey(code, action = 'press') {
+    if (!code) return;
+    const path = action === 'down' ? '/keydown' : action === 'up' ? '/keyup' : '/key';
+    enqueue(() => postForm(path, { code }));
+  }
+
+  function sendText(text) {
+    const value = String(text || '').trim();
+    if (!value) return;
+    if (!state.cfg.controlBase) {
+      toast('先在设置里填盒子地址');
+      openSheet('sheetSettings');
+      return;
+    }
+    enqueue(() => postForm('/text', { text: value }));
+    toast('已发送到电视输入框');
+    el.txtInput.value = '';
+    closeSheets();
+  }
+
+  function launchApp(pkg) {
+    if (!pkg) {
+      toast('没有填包名');
+      return;
+    }
+    enqueue(() => postForm('/run', { packageName: pkg }));
+    toast('已发送启动指令');
+  }
+
+  function irCommand(key) {
+    if (!state.cfg.irBase) {
+      toast('老电视需要红外网关才能开关');
+      openSheet('sheetHelp');
+      return;
+    }
+    const url = state.cfg.irBase + '/tv?key=' + encodeURIComponent(key);
+    fetch(url, { mode: 'no-cors', cache: 'no-store' })
+      .then(() => toast('已发送红外指令'))
+      .catch(() => toast('红外网关连不上', 'error'));
+  }
+
+  function volumeAction(code, action) {
+    const map = {
+      KEYCODE_VOLUME_UP: 'vol_up',
+      KEYCODE_VOLUME_DOWN: 'vol_down',
+      KEYCODE_VOLUME_MUTE: 'mute'
+    };
+    if (state.cfg.volumeTarget === 'tv' && state.cfg.irBase) {
+      if (action !== 'up') irCommand(map[code]);
+      return;
+    }
+    sendKey(code, action);
+    if (state.cfg.volumeTarget === 'tv' && !state.cfg.irBase && action === 'press') {
+      toast('未配置红外，已控制盒子音量');
+    }
+  }
+
+  function dispatchKey(code, action = 'press') {
+    if (!code) return;
+    if (code.indexOf('KEYCODE_VOLUME_') === 0) {
+      volumeAction(code, action);
+      return;
+    }
+    sendKey(code, action);
+  }
+
+  function pulse(btn) {
+    if (!btn) return;
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 120);
+  }
+
+  let holdState = null;
+
+  function startHold(btn) {
+    stopHold();
+    const code = btn.dataset.key;
+    if (!code) return;
+    dispatchKey(code, 'down');
+    btn.classList.add('pressed');
+    holdState = {
+      btn,
+      code,
+      timer: setInterval(() => dispatchKey(code, 'down'), 180)
+    };
+  }
+
+  function stopHold() {
+    if (!holdState) return;
+    clearInterval(holdState.timer);
+    dispatchKey(holdState.code, 'up');
+    holdState.btn.classList.remove('pressed');
+    holdState = null;
+  }
+
+  function setScreenState(kind, label) {
+    el.screenState.className = 'live-pill ' + kind;
+    const text = el.screenState.querySelector('span:last-child');
+    if (text) text.textContent = label;
+    if (el.homeScreenStatus) {
+      const live = kind === 'live';
+      el.homeScreenStatus.textContent = live ? '画面在线' : (kind === 'connecting' || kind === 'retry' ? '连接中' : '画面未连接');
+      el.homeScreenStatus.className = 'device-state' + (live ? ' on' : '');
+    }
+  }
+
+  function setScreenFrame(on) {
+    el.screenStage.classList.toggle('has-frame', Boolean(on));
+  }
+
+  function showLoading(on) {
+    el.screenLoading.classList.toggle('hidden', !on);
+  }
+
+  function showEmpty(on) {
+    el.screenEmpty.classList.toggle('hidden', !on);
+  }
+
+  function resetEmptyCopy() {
+    el.screenEmptyTitle.textContent = '点一下，看看家里电视';
+    el.screenEmptyText.textContent = state.cfg.screenMode === 'snapshot'
+      ? '默认用省电快照，1.5 秒一张；需要流畅画面可切到“流畅”。'
+      : '流畅画面会持续传输，适合手把手教操作；不看时记得断开。';
+    el.btnConnectScreen.textContent = '连接画面';
+  }
+
+  function showScreenProblem(message) {
+    el.screenEmptyTitle.textContent = '画面没连上';
+    el.screenEmptyText.textContent = message;
+    el.btnConnectScreen.textContent = '立即重试';
+    if (!el.screenStage.classList.contains('has-frame')) showEmpty(true);
+  }
+
+  function stopScreenTimers() {
+    clearTimeout(state.screen.retryTimer);
+    state.screen.retryTimer = null;
+    clearInterval(state.screen.snapTimer);
+    state.screen.snapTimer = null;
+    clearInterval(state.screen.loadTimer);
+    state.screen.loadTimer = null;
+    state.screen.snapBusy = false;
+  }
+
+  function scheduleReconnect(token) {
+    clearTimeout(state.screen.retryTimer);
+    state.screen.retryTimer = setTimeout(() => {
+      if (state.screen.active && token === state.screen.token) {
+        connectScreen({ silent: true });
+      }
+    }, 3500);
+  }
+
+  function startSnapshot(token) {
+    const interval = Math.max(800, Number(state.cfg.snapshotSeconds) * 1000);
+
+    const load = () => {
+      if (!state.screen.active || token !== state.screen.token) return;
+      if (state.screen.snapBusy) return;
+
+      state.screen.snapBusy = true;
+      const seq = ++state.screen.seq;
+      const img = el.screenImg;
+      let settled = false;
+
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        if (!state.screen.active || token !== state.screen.token || seq !== state.screen.seq) return;
+        state.screen.snapBusy = false;
+        if (ok && img.naturalWidth > 0) {
+          setScreenFrame(true);
+          showEmpty(false);
+          showLoading(false);
+          setScreenState('live', '省电快照 · ' + state.cfg.snapshotSeconds + ' 秒/张');
+        } else {
+          setScreenState('retry', '画面重连中…');
+          showLoading(false);
+          showScreenProblem('正在自动重试；检查画面服务是否已启动、端口是否可达（5.0+ 是 8080，4.4 是 8088）。');
+        }
+      };
+
+      const timeout = setTimeout(() => finish(false), 5000);
+      img.onload = () => finish(true);
+      img.onerror = () => finish(false);
+      img.src = withCache(streamUrl('snapshot'));
+    };
+
+    load();
+    state.screen.snapTimer = setInterval(load, interval);
+  }
+
+  function startMjpeg(token) {
+    const img = el.screenImg;
+    let settled = false;
+    let timeout = null;
+    let poll = null;
+    let count = 0;
+
+    const live = () => {
+      if (settled) return;
+      settled = true;
+      clearInterval(poll);
+      clearTimeout(timeout);
+      setScreenFrame(true);
+      showEmpty(false);
+      showLoading(false);
+      setScreenState('live', '流畅画面');
+    };
+
+    img.onload = live;
+    img.onerror = () => {
+      if (!state.screen.active || token !== state.screen.token) return;
+      setScreenState('retry', '画面重连中…');
+      showLoading(false);
+      showScreenProblem('画面连接失败，正在自动重试；检查地址、端口和画面服务。');
+      scheduleReconnect(token);
+    };
+
+    timeout = setTimeout(() => {
+      if (!settled && state.screen.active && token === state.screen.token) {
+        setScreenState('retry', '画面连接慢…');
+      }
+    }, 6000);
+
+    poll = setInterval(() => {
+      if (!state.screen.active || token !== state.screen.token) {
+        clearInterval(poll);
+        return;
+      }
+      if (img.naturalWidth > 0) live();
+      count += 1;
+      if (count > 24) {
+        clearInterval(poll);
+        if (!settled) {
+          setScreenState('retry', '画面连接失败');
+          showLoading(false);
+          showScreenProblem('画面连接失败，正在自动重试；检查地址、端口和画面服务。');
+          scheduleReconnect(token);
+        }
+      }
+    }, 500);
+
+    state.screen.loadTimer = poll;
+    img.src = withCache(streamUrl('mjpeg'));
+  }
+
+  function connectScreen(options = {}) {
+    const cfg = state.cfg;
+    if (!cfg.screenUrl) {
+      if (!options.silent) {
+        toast('先填画面地址');
+        openSheet('sheetSettings');
+      }
+      return;
+    }
+    const url = streamUrl(cfg.screenMode);
+    if (isMixed(url)) {
+      updateHttpsBanner();
+      if (!options.silent) toast('HTTPS 页面不能直接连 http:// 画面', 'error');
+      return;
+    }
+
+    stopScreenTimers();
+    state.screen.active = true;
+    const token = ++state.screen.token;
+    state.screen.token = token;
+    setScreenState('connecting', '正在连接画面…');
+    showEmpty(false);
+    showLoading(true);
+    setScreenFrame(false);
+
+    if (cfg.screenMode === 'snapshot') {
+      startSnapshot(token);
+    } else {
+      startMjpeg(token);
+    }
+    resetIdle();
+    updateModeUI();
+  }
+
+  function disconnectScreen(options = {}) {
+    state.screen.active = false;
+    state.screen.token += 1;
+    stopScreenTimers();
+    clearTimeout(state.idleTimer);
+    state.idleTimer = null;
+
+    const img = el.screenImg;
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute('src');
+
+    setScreenFrame(false);
+    showLoading(false);
+    showEmpty(true);
+    resetEmptyCopy();
+    setScreenState('off', '画面未连接');
+
+    if (!options.silent) toast('已断开画面，盒子会停止推流');
+  }
+
+  function resetIdle() {
+    clearTimeout(state.idleTimer);
+    const minutes = Number(state.cfg.idleMinutes);
+    if (!state.screen.active || !minutes) return;
+    state.idleTimer = setTimeout(() => {
+      if (state.screen.active) {
+        disconnectScreen({ silent: true });
+        toast('无操作，已断开画面省电');
+      }
+    }, minutes * 60000);
+  }
+
+  function updateModeUI() {
+    $$('#modeSeg button').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === state.cfg.screenMode);
+    });
+    el.screenHint.textContent = state.cfg.screenMode === 'snapshot'
+      ? '省电快照 · ' + state.cfg.snapshotSeconds + ' 秒/张 · 不看时自动断开'
+      : '流畅视频 · 不看时自动断开';
+    if (!state.screen.active) resetEmptyCopy();
+  }
+
+  function setMode(mode) {
+    if (mode !== 'snapshot' && mode !== 'mjpeg') return;
+    state.cfg.screenMode = mode;
+    saveConfig();
+    updateModeUI();
+    if (state.screen.active) connectScreen({ silent: true });
+  }
+
+  function updateVolumeHint() {
+    if (state.cfg.volumeTarget === 'box') {
+      el.volumeHint.textContent = '音量：盒子（安卓）';
+    } else if (state.cfg.irBase) {
+      el.volumeHint.textContent = '音量：电视（红外）';
+    } else {
+      el.volumeHint.textContent = '音量：电视（未配红外，暂用盒子）';
+    }
+  }
+
+  function renderApps() {
+    el.appList.innerHTML = '';
+    const apps = state.cfg.apps.length ? state.cfg.apps : clone(DEFAULT_APPS);
+    apps.forEach((app) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-btn';
+
+      const icon = document.createElement('span');
+      icon.className = 'app-ico';
+      icon.textContent = String(app.name || '?').trim().slice(0, 1) || '?';
+
+      const name = document.createElement('span');
+      name.className = 'app-name';
+      name.textContent = app.name;
+
+      btn.append(icon, name);
+      btn.addEventListener('click', () => {
+        launchApp(app.pkg);
+        closeSheets();
+      });
+      el.appList.append(btn);
+    });
+  }
+
+  function openSheet(id) {
+    closeSheets();
+    const sheet = document.getElementById(id);
+    if (!sheet) return;
+    sheet.classList.add('open');
+    sheet.removeAttribute('inert');
+    sheet.setAttribute('aria-hidden', 'false');
+    el.sheetMask.classList.add('open');
+    document.body.classList.add('sheet-open');
+    const focusable = sheet.querySelector('.sheet-close') || sheet.querySelector('button, input, select, textarea');
+    if (focusable) {
+      setTimeout(() => focusable.focus({ preventScroll: true }), 90);
+    }
+  }
+
+  function closeSheets() {
+    $$('.sheet.open').forEach((sheet) => {
+      sheet.classList.remove('open');
+      sheet.setAttribute('aria-hidden', 'true');
+      sheet.setAttribute('inert', '');
+    });
+    el.sheetMask.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+  }
+
+  function setSettingsStatus(message, kind = '') {
+    el.settingsStatus.textContent = message;
+    el.settingsStatus.className = 'settings-status' + (kind ? ' ' + kind : '');
+  }
+
+  function fillSettings() {
+    el.inpControl.value = state.cfg.controlBase;
+    el.inpScreen.value = state.cfg.screenUrl;
+    el.inpIr.value = state.cfg.irBase;
+    el.selVolume.value = state.cfg.volumeTarget;
+    el.selMode.value = state.cfg.screenMode;
+    el.selIdle.value = String(state.cfg.idleMinutes);
+    el.selSnap.value = String(state.cfg.snapshotSeconds);
+    el.chkAuto.checked = Boolean(state.cfg.autoConnect);
+    el.chkPause.checked = Boolean(state.cfg.pauseWhenHidden);
+
+    const app1 = state.cfg.apps[0] || {};
+    const app2 = state.cfg.apps[1] || {};
+    el.app1Name.value = app1.name || '';
+    el.app1Pkg.value = app1.pkg || '';
+    el.app2Name.value = app2.name || '';
+    el.app2Pkg.value = app2.pkg || '';
+
+    el.firstRunNote.classList.toggle('hidden', Boolean(state.cfg.controlBase));
+    setSettingsStatus('');
+  }
+
+  function readSettings() {
+    const control = normalizeBase(el.inpControl.value);
+    const screen = normalizeScreen(el.inpScreen.value);
+    const ir = normalizeBase(el.inpIr.value);
+
+    if (el.inpControl.value.trim() && !control) {
+      setSettingsStatus('控制地址格式不对', 'error');
+      return null;
+    }
+    if (el.inpScreen.value.trim() && !screen) {
+      setSettingsStatus('画面地址格式不对', 'error');
+      return null;
+    }
+    if (el.inpIr.value.trim() && !ir) {
+      setSettingsStatus('红外网关地址格式不对', 'error');
+      return null;
+    }
+
+    const apps = [];
+    if (el.app1Name.value.trim() && el.app1Pkg.value.trim()) {
+      apps.push({ name: el.app1Name.value.trim(), pkg: el.app1Pkg.value.trim() });
+    }
+    if (el.app2Name.value.trim() && el.app2Pkg.value.trim()) {
+      apps.push({ name: el.app2Name.value.trim(), pkg: el.app2Pkg.value.trim() });
+    }
+
+    return {
+      controlBase: control,
+      screenUrl: screen,
+      irBase: ir,
+      volumeTarget: el.selVolume.value === 'box' ? 'box' : 'tv',
+      screenMode: el.selMode.value === 'mjpeg' ? 'mjpeg' : 'snapshot',
+      snapshotSeconds: Number(el.selSnap.value) || 1.5,
+      autoConnect: el.chkAuto.checked,
+      idleMinutes: Number(el.selIdle.value) || 0,
+      pauseWhenHidden: el.chkPause.checked,
+      apps: apps.length ? apps : clone(DEFAULT_APPS)
+    };
+  }
+
+  function saveConfig() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg));
+    } catch (err) {
+      /* 本地存储不可用时，当前页面仍然可用 */
+    }
+  }
+
+  function saveSettings() {
+    const next = readSettings();
+    if (!next) return;
+    state.cfg = next;
+    saveConfig();
+    fillSettings();
+    updateModeUI();
+    updateVolumeHint();
+    renderApps();
+    updateHttpsBanner();
+    closeSheets();
+    toast('设置已保存');
+    probeControl(true);
+    if (next.screenUrl && (next.autoConnect || state.screen.active)) {
+      connectScreen({ silent: true });
+    } else if (!next.screenUrl) {
+      disconnectScreen({ silent: true });
+    }
+  }
+
+  async function testControl() {
+    const base = normalizeBase(el.inpControl.value);
+    if (!base) {
+      setSettingsStatus('先填控制地址', 'error');
+      return;
+    }
+    if (isMixed(base)) {
+      setSettingsStatus('HTTPS 页面不能直接访问 http:// 地址，请用 HTTPS 隧道或本地打开', 'error');
+      return;
+    }
+    setSettingsStatus('正在测试控制服务…');
+    const ok = await probe(base + '/version', 5000);
+    setSettingsStatus(
+      ok ? '✅ 控制服务可达' : '❌ 连不上：检查盒子 IP、端口 9978、是否同一网络',
+      ok ? 'ok' : 'error'
+    );
+  }
+
+  function testScreen() {
+    const raw = normalizeScreen(el.inpScreen.value);
+    if (!raw) {
+      setSettingsStatus('先填画面地址', 'error');
+      return;
+    }
+    const mode = el.selMode.value === 'mjpeg' ? 'mjpeg' : 'snapshot';
+    let url = raw;
+    if (mode === 'snapshot') {
+      url = url.replace(/stream\.mjpeg(\?|$)/i, 'stream.jpeg$1');
+    } else {
+      url = url.replace(/stream\.jpeg(\?|$)/i, 'stream.mjpeg$1');
+    }
+    if (isMixed(url)) {
+      setSettingsStatus('HTTPS 页面不能直接访问 http:// 画面，请用 HTTPS 隧道或本地打开', 'error');
+      return;
+    }
+    setSettingsStatus('正在测试画面…');
+
+    const img = new Image();
+    let done = false;
+    let count = 0;
+
+    const finish = (ok, message) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      clearInterval(poll);
+      img.src = '';
+      setSettingsStatus(message, ok ? 'ok' : 'error');
+    };
+
+    const timer = setTimeout(() => {
+      finish(false, '❌ 画面超时：检查 8080 端口、ScreenStream 是否点开始');
+    }, 7000);
+
+    img.onload = () => finish(true, '✅ 画面可达，已收到第一帧');
+    img.onerror = () => finish(false, '❌ 画面加载失败：检查地址/端口/是否同一网络');
+
+    const poll = setInterval(() => {
+      if (done) return;
+      if (img.naturalWidth > 0) {
+        finish(true, '✅ 画面可达，已收到第一帧');
+      }
+      count += 1;
+      if (count > 20) {
+        finish(false, '❌ 画面超时：检查 8080/8088 端口、画面服务是否已启动');
+      }
+    }, 350);
+
+    img.src = withCache(url);
+  }
+
+  function resetSettings() {
+    if (!window.confirm('恢复默认？已填的地址会被清空。')) return;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (err) {
+      /* ignore */
+    }
+    state.cfg = clone(DEFAULTS);
+    fillSettings();
+    updateModeUI();
+    updateVolumeHint();
+    renderApps();
+    updateHttpsBanner();
+    setSettingsStatus('已恢复默认，请重新填地址', 'ok');
+  }
+
+  function updateHttpsBanner() {
+    const targets = [state.cfg.controlBase, state.cfg.screenUrl, state.cfg.irBase].filter(Boolean);
+    const bad = targets.some(isMixed);
+    let dismissed = false;
+    try {
+      dismissed = sessionStorage.getItem('tvRemote.httpsDismissed') === '1';
+    } catch (err) {
+      dismissed = false;
+    }
+    el.httpsBanner.classList.toggle('hidden', !bad || dismissed);
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (el.viewer.requestFullscreen) {
+      el.viewer.requestFullscreen().catch(() => {
+        el.viewer.classList.toggle('immersive');
+        updateFullscreenButton();
+      });
+    } else {
+      el.viewer.classList.toggle('immersive');
+      updateFullscreenButton();
+    }
+  }
+
+  function exitImmersive() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      el.viewer.classList.remove('immersive');
+      updateFullscreenButton();
+    }
+  }
+
+  function updateFullscreenButton() {
+    const on = Boolean(document.fullscreenElement) || el.viewer.classList.contains('immersive');
+    el.btnFullscreen.classList.toggle('active', on);
+    el.btnFullscreen.setAttribute('aria-label', on ? '退出全屏' : '全屏');
+    el.btnFullscreen.setAttribute('title', on ? '退出全屏' : '全屏');
+  }
+
+  function copyText(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  async function sharePage() {
+    const url = location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: '客厅电视遥控', text: '家里电视的远程遥控页', url });
+        return;
+      } catch (err) {
+        /* 用户取消或不支持，走复制 */
+      }
+    }
+    const copied = copyText(url);
+    toast(copied ? '链接已复制，发给家人即可' : '复制失败，请手动复制地址栏', copied ? '' : 'error');
+  }
+
+  function scrollToSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function markTabs(action) {
+    $$('.room-tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.action === action);
+      tab.setAttribute('aria-selected', tab.dataset.action === action ? 'true' : 'false');
+    });
+    $$('.tabbar [data-action]').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.action === action);
+    });
+  }
+
+  function startElderScene() {
+    state.cfg.screenMode = 'snapshot';
+    state.cfg.snapshotSeconds = 2;
+    state.cfg.pauseWhenHidden = true;
+    saveConfig();
+    updateModeUI();
+    if (state.screen.active) connectScreen({ silent: true });
+    toast('老人模式：2 秒一张，切后台暂停');
+    scrollToSection('remote');
+    markTabs('remote');
+  }
+
+  function startMovieScene() {
+    if (!state.cfg.controlBase) {
+      fillSettings();
+      openSheet('sheetSettings');
+      toast('先填控制地址，再开极光TV');
+      return;
+    }
+    launchApp('com.ktcp.video');
+    if (state.cfg.screenUrl && !state.screen.active) connectScreen({ silent: true });
+    toast(state.cfg.screenUrl ? '已发送极光TV；画面正在连接' : '已发送极光TV；看画面需先配画面地址');
+    scrollToSection('viewer');
+  }
+
+  function startSaveScene() {
+    disconnectScreen();
+    toast('已断开画面，盒子停止推流');
+  }
+
+  function openMeetingHelp() {
+    openSheet('sheetHelp');
+    const target = document.getElementById('helpMeeting');
+    if (target) {
+      target.open = true;
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+    }
+  }
+
+  function handleAction(action) {
+    switch (action) {
+      case 'home':
+        scrollToSection('home');
+        markTabs('home');
+        break;
+      case 'devices':
+        scrollToSection('devices');
+        markTabs('devices');
+        break;
+      case 'scenes':
+        scrollToSection('scenes');
+        markTabs('scenes');
+        break;
+      case 'remote':
+        scrollToSection('remote');
+        markTabs('remote');
+        break;
+      case 'viewer':
+        scrollToSection('viewer');
+        break;
+      case 'screen':
+        if (!state.cfg.screenUrl) {
+          fillSettings();
+          openSheet('sheetSettings');
+          toast('先填画面服务地址');
+          break;
+        }
+        scrollToSection('viewer');
+        connectScreen();
+        break;
+      case 'tv-power':
+        irCommand('power');
+        break;
+      case 'source':
+        irCommand('source');
+        break;
+      case 'keyboard':
+        openSheet('sheetKeyboard');
+        setTimeout(() => el.txtInput.focus(), 120);
+        break;
+      case 'more':
+        renderApps();
+        openSheet('sheetMore');
+        break;
+      case 'settings':
+        fillSettings();
+        openSheet('sheetSettings');
+        markTabs('settings');
+        break;
+      case 'scene-elder':
+        startElderScene();
+        break;
+      case 'scene-movie':
+        startMovieScene();
+        break;
+      case 'scene-save':
+        startSaveScene();
+        break;
+      case 'scene-meeting':
+        openMeetingHelp();
+        break;
+      default:
+        break;
+    }
+  }
+
+  async function adoptGatewayConfig() {
+    if (state.cfg.controlBase) return false;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
+    const qs = new URLSearchParams(location.search);
+    const forced = (qs.get('gateway') || qs.get('gw') || '').trim().replace(/\/+$/, '');
+    const base = forced || location.origin;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1500);
+    try {
+      const res = await fetch(base + '/api/healthz', {
+        cache: 'no-store',
+        signal: controller.signal
+      });
+      if (!res.ok) return false;
+      const info = await res.json();
+      if (!info || info.gateway !== 'tv-remote-gateway') return false;
+      state.cfg.controlBase = base + '/api/tv';
+      state.cfg.screenUrl = base + '/api/screen/stream.jpeg';
+      saveConfig();
+      fillSettings();
+      return true;
+    } catch (err) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function init() {
+    await adoptGatewayConfig();
+    $$('.sheet').forEach((sheet) => {
+      if (!sheet.classList.contains('open')) sheet.setAttribute('inert', '');
+    });
+    fillSettings();
+    updateModeUI();
+    updateVolumeHint();
+    renderApps();
+    updateHttpsBanner();
+
+    if (!state.cfg.controlBase) {
+      setControl('offline', '未配置');
+      openSheet('sheetSettings');
+      setSettingsStatus(hasSavedConfig ? '还没填控制地址' : '第一次使用：先填盒子地址，或点下面的“测试控制”。');
+    } else {
+      probeControl(true);
+      if (state.cfg.autoConnect && state.cfg.screenUrl) {
+        connectScreen({ silent: true });
+      }
+    }
+
+    setInterval(() => {
+      if (!document.hidden) probeControl(true);
+    }, 30000);
+  }
+
+  /* ---------- 事件 ---------- */
+
+  el.btnSettings.addEventListener('click', () => {
+    fillSettings();
+    openSheet('sheetSettings');
+  });
+
+  el.btnShare.addEventListener('click', sharePage);
+
+  el.btnConnectScreen.addEventListener('click', () => {
+    if (!state.cfg.screenUrl) {
+      fillSettings();
+      openSheet('sheetSettings');
+      return;
+    }
+    connectScreen();
+  });
+
+  el.btnDisconnectScreen.addEventListener('click', () => disconnectScreen());
+
+  el.btnRefresh.addEventListener('click', () => {
+    if (state.cfg.screenUrl) {
+      connectScreen();
+    } else {
+      fillSettings();
+      openSheet('sheetSettings');
+    }
+  });
+
+  el.btnFullscreen.addEventListener('click', toggleFullscreen);
+  el.btnExitImmersive.addEventListener('click', exitImmersive);
+
+  el.btnKeyboard.addEventListener('click', () => {
+    openSheet('sheetKeyboard');
+    setTimeout(() => el.txtInput.focus(), 120);
+  });
+
+  el.btnNumbers.addEventListener('click', () => openSheet('sheetNumbers'));
+  el.btnMore.addEventListener('click', () => {
+    renderApps();
+    openSheet('sheetMore');
+  });
+  el.btnHelp.addEventListener('click', () => openSheet('sheetHelp'));
+
+  el.btnHttpsHelp.addEventListener('click', () => {
+    openSheet('sheetHelp');
+    const target = document.getElementById('helpHttps');
+    if (target) {
+      target.open = true;
+      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+    }
+  });
+
+  el.btnHttpsClose.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem('tvRemote.httpsDismissed', '1');
+    } catch (err) {
+      /* ignore */
+    }
+    el.httpsBanner.classList.add('hidden');
+  });
+
+  el.sheetMask.addEventListener('click', closeSheets);
+
+  $('#btnSaveSettings').addEventListener('click', saveSettings);
+  $('#btnSaveSettingsTop').addEventListener('click', saveSettings);
+  $('#btnTestControl').addEventListener('click', testControl);
+  $('#btnTestScreen').addEventListener('click', testScreen);
+  $('#btnResetSettings').addEventListener('click', resetSettings);
+  $('#btnSendText').addEventListener('click', () => sendText(el.txtInput.value));
+  $('#btnEditApps').addEventListener('click', () => {
+    fillSettings();
+    openSheet('sheetSettings');
+  });
+
+  $('#btnBoxPower').addEventListener('click', () => {
+    if (!window.confirm('盒子休眠后，这个网页会失联，无法远程唤醒。确定要继续吗？')) return;
+    sendKey('KEYCODE_POWER');
+    toast('已发送休眠指令；如已休眠，请用原遥控器唤醒', 'error');
+  });
+
+  $('#btnMoreRefresh').addEventListener('click', () => {
+    if (state.cfg.screenUrl) connectScreen();
+    else {
+      fillSettings();
+      openSheet('sheetSettings');
+    }
+  });
+
+  $('#btnMoreDisconnect').addEventListener('click', () => {
+    disconnectScreen();
+    closeSheets();
+  });
+
+  $$('#modeSeg button').forEach((btn) => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+
+  document.addEventListener('click', (event) => {
+    const close = event.target.closest('[data-close]');
+    if (close) {
+      closeSheets();
+      return;
+    }
+
+    const actionBtn = event.target.closest('[data-action]');
+    if (actionBtn) {
+      handleAction(actionBtn.dataset.action);
+      return;
+    }
+
+    const phrase = event.target.closest('[data-phrase]');
+    if (phrase) {
+      el.txtInput.value = phrase.dataset.phrase || '';
+      el.txtInput.focus();
+      return;
+    }
+
+    const irBtn = event.target.closest('[data-ir]');
+    if (irBtn) {
+      irCommand(irBtn.dataset.ir);
+      pulse(irBtn);
+      return;
+    }
+
+    const keyBtn = event.target.closest('[data-key]');
+    if (keyBtn) {
+      if (keyBtn.hasAttribute('data-hold')) {
+        if (event.detail === 0) dispatchKey(keyBtn.dataset.key);
+        return;
+      }
+      event.preventDefault();
+      dispatchKey(keyBtn.dataset.key);
+      pulse(keyBtn);
+    }
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    const btn = event.target.closest('[data-hold]');
+    if (!btn || event.button !== 0) return;
+    event.preventDefault();
+    startHold(btn);
+  }, { passive: false });
+
+  document.addEventListener('pointerup', stopHold);
+  document.addEventListener('pointercancel', stopHold);
+  document.addEventListener('pointerleave', (event) => {
+    if (event.target.closest && event.target.closest('[data-hold]')) stopHold();
+  }, true);
+  window.addEventListener('blur', stopHold);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && $('.sheet.open')) {
+      event.preventDefault();
+      closeSheets();
+      return;
+    }
+    const tag = (event.target && event.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if ($('.sheet.open')) return;
+
+    const map = {
+      ArrowUp: 'KEYCODE_DPAD_UP',
+      ArrowDown: 'KEYCODE_DPAD_DOWN',
+      ArrowLeft: 'KEYCODE_DPAD_LEFT',
+      ArrowRight: 'KEYCODE_DPAD_RIGHT',
+      Enter: 'KEYCODE_DPAD_CENTER',
+      Backspace: 'KEYCODE_BACK',
+      Escape: 'KEYCODE_BACK',
+      h: 'KEYCODE_HOME',
+      H: 'KEYCODE_HOME',
+      m: 'KEYCODE_MENU',
+      M: 'KEYCODE_MENU'
+    };
+
+    if (map[event.key]) {
+      event.preventDefault();
+      dispatchKey(map[event.key]);
+      return;
+    }
+    if (event.key === '+' || event.key === '=') {
+      event.preventDefault();
+      dispatchKey('KEYCODE_VOLUME_UP');
+    } else if (event.key === '-') {
+      event.preventDefault();
+      dispatchKey('KEYCODE_VOLUME_DOWN');
+    }
+  });
+
+  document.addEventListener('pointerdown', resetIdle, { passive: true });
+  document.addEventListener('keydown', resetIdle);
+
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (state.screen.active && state.cfg.pauseWhenHidden) {
+        state.screen.wasActiveBeforeHidden = true;
+        disconnectScreen({ silent: true });
+      }
+    } else {
+      if (state.screen.wasActiveBeforeHidden) {
+        state.screen.wasActiveBeforeHidden = false;
+        if (state.cfg.autoConnect) connectScreen({ silent: true });
+      }
+      probeControl(true);
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (state.screen.active) disconnectScreen({ silent: true });
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

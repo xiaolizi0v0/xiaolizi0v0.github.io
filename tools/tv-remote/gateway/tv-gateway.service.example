@@ -1,0 +1,15 @@
+[Unit]
+Description=TV Remote Gateway (Tailscale HTTPS origin for TVRemoteIME + ADB screen bridge)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/tv-remote/gateway
+ExecStart=/usr/bin/python3 /opt/tv-remote/gateway/tv_gateway.py --bind 127.0.0.1 --port 8090 --control http://127.0.0.1:9978 --screen http://127.0.0.1:8088 --web /opt/tv-remote/web
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

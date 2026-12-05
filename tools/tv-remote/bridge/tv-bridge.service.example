@@ -1,0 +1,15 @@
+[Unit]
+Description=ADB screen bridge for Tencent Aurora Box 3C
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/tv-remote/bridge
+ExecStart=/usr/bin/python3 /home/pi/tv-remote/bridge/adb_screen_bridge.py --adb /usr/bin/adb --serial 192.168.1.60:5555 --port 8088 --fps 1 --width 960 --quality 55 --idle-timeout 60
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
