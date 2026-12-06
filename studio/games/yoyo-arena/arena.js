@@ -255,6 +255,7 @@ fighterList.innerHTML = fighters.map(fighter =>
 fighterRail.innerHTML = fighters.map(fighter =>
   '<button type="button" data-fighter="' + fighter.id + '"><span>' + fighter.name + '</span><small>' + fighter.role + '</small></button>'
 ).join('');
+const fighterThumbs = [...fighterList.children];
 
 function pauseFighterPreview() {
   fighterPreview.pause();
@@ -270,20 +271,19 @@ function playFighterPreview() {
   void fighterPreview.play().catch(() => {});
 }
 
-function centerFighterThumbnail() {
-  if (fighterList.scrollWidth <= fighterList.clientWidth) return;
-  const button = fighterList.querySelector('[aria-pressed="true"]');
-  if (button) fighterList.scrollLeft = button.offsetLeft - (fighterList.clientWidth - button.offsetWidth) / 2;
-}
-
 function showFighter(id) {
   const fighter = fighters.find(item => item.id === id);
   if (!fighter) return;
   pauseFighterPreview();
   selectedFighter = fighter;
+  const index = fighters.indexOf(fighter);
+  const previous = (index + fighters.length - 1) % fighters.length;
+  const next = (index + 1) % fighters.length;
+  const focused = fighterList.contains(document.activeElement);
+  fighterList.replaceChildren(fighterThumbs[previous], fighterThumbs[index], fighterThumbs[next]);
   choose(fighterList, 'fighter', id);
   choose(fighterRail, 'fighter', id);
-  centerFighterThumbnail();
+  if (focused) fighterThumbs[index].focus({ preventScroll: true });
   const image = $('#fighter-image');
   image.src = asset(id + '-poster.webp');
   image.alt = fighter.name + ' 角色海报';
@@ -319,14 +319,12 @@ new IntersectionObserver(([entry]) => {
   const visible = entry.intersectionRatio >= .45;
   if (visible === rosterVisible) return;
   rosterVisible = visible;
-  if (rosterVisible) centerFighterThumbnail();
   if (rosterVisible && !reduceMotion.matches) playFighterPreview();
   else pauseFighterPreview();
 }, { threshold: .45 }).observe(rosterStage);
 reduceMotion.addEventListener('change', event => { if (event.matches) pauseFighterPreview(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseFighterPreview(); });
 showFighter('starweave');
-addEventListener('resize', centerFighterThumbnail);
 $('#part-grid').innerHTML = parts.map(part =>
   '<article><img src="' + asset(part.image) + '" width="128" height="128" alt="" loading="lazy"><h3>' + part.title + '</h3><p>' + part.copy + '</p></article>'
 ).join('');
