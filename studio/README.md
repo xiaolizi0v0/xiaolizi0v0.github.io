@@ -9,6 +9,7 @@ GitHub Pages 静态站点，无构建依赖、无后端服务，页面和视频�
 - 重生之我的印刷术等级1000：<https://xiaolizi0v0.github.io/studio/games/printing/>
 - 心动来信：<https://xiaolizi0v0.github.io/studio/games/warm-signal/>
 - Pico Park Reproduce：[项目页](https://xiaolizi0v0.github.io/studio/games/pico-park-reproduce/)／[GitHub 安装包](https://github.com/xiaolizi0v0/pico-park-reproduce/releases/latest)
+- YOYO ARENA：[游戏官网](https://xiaolizi0v0.github.io/studio/games/yoyo-arena/)／[下载中心](https://xiaolizi0v0.github.io/studio/games/yoyo-arena/#download)
 
 工作室列表和文案已通过浏览器核对[工作室 TapTap 页面](https://www.taptap.cn/developer/493296)及各游戏详情页。三款游戏的测试状态和可用平台以 TapTap 实际页面为准；页面没有编造评分、玩家数量或编辑推荐。
 
@@ -20,7 +21,11 @@ GitHub Pages 静态站点，无构建依赖、无后端服务，页面和视频�
 python studio/build.py
 ```
 
-生成 `index.html` 和作品目录中各个 `games/*/index.html`。样式与交互位于 `assets/site.css`、`assets/site.js`。静态 HTML 中直接写入跳转链接，停用 JavaScript 时仍可导航和前往 TapTap；JavaScript 增强类型筛选、手机菜单、截图灯箱和键盘操作。视频默认不自动播放、不预加载完整内容。
+生成 `index.html` 和作品目录中由模板管理的 `games/*/index.html`。样式与交互位于 `assets/site.css`、`assets/site.js`。静态 HTML 中直接写入跳转链接，停用 JavaScript 时仍可导航和前往 TapTap；JavaScript 增强类型筛选、手机菜单、截图灯箱和键盘操作。视频在访客触发播放后加载。
+
+YOYO ARENA 在 `games/yoyo-arena/` 独立维护，`content.js` 保存资讯、角色、场景和课程，`distribution.json` 保存公开发行链接。`launcherUrl`、`accountUrl` 和 `storeUrl` 使用发布方提供的公开 HTTPS 地址。游戏仓库目前为私有且未发布公开安装包，因此下载中心展示测试安装指引。账号与充值页连接到产品侧授权地址后才提供外部跳转。
+
+YOYO ARENA 的大厅、场景、立绘、部件和影片使用游戏项目素材。功能布局参考《无限暖暖》官网的首屏、分类资讯、场景切换及图鉴。首屏背景沿用游戏内 50 秒的《First Spin》，六部角色短片提供网页压缩版。赛季预览主视觉 `assets/first-spin-key-art.webp` 由内置 ImageGen 生成。资讯列表与可分享详情位于 `news/`，内容设定沿用 `content.js`。
 
 ## TapREP 官网品牌挂件
 

@@ -147,5 +147,17 @@
         "可以从本页进入 GitHub 仓库，查看代码、关卡配置与构建方式，或在 Issues 留下关卡、人数和复现步骤。"
       ]
     ]
+  },
+  {
+    "slug": "yoyo-arena",
+    "theme": "yoyo",
+    "title": "YOYO ARENA",
+    "en": "YOYO ARENA / FIRST SPIN",
+    "category": "动作 · 竞技",
+    "filter": "competitive",
+    "cover": "yoyo-cover.webp",
+    "short": "六人配对轮转的溜溜球竞技游戏。练习节拍，组装自己的球，读懂对手的起手。",
+    "tags": ["六人竞技", "角色图鉴", "改装工坊"],
+    "custom_page": true
   }
 ]

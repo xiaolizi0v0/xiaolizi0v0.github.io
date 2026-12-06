@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10141d">
+  <title>YOYO ARENA 官网 · S0 初旋</title>
+  <meta name="description" content="YOYO ARENA 是一款六人配对轮转的溜溜球竞技游戏。观看 S0 初旋登录 CG，查看角色图鉴、改装工坊、新手攻略与 Windows 下载信息。">
+  <link rel="canonical" href="https://xiaolizi0v0.github.io/studio/games/yoyo-arena/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="YOYO ARENA · S0 初旋">
+  <meta property="og:description" content="六人配对，三场对决。观看赛季 CG，了解角色、改装和对局。">
+  <meta property="og:image" content="https://xiaolizi0v0.github.io/studio/games/yoyo-arena/assets/first-spin-key-art.webp">
+  <meta property="og:url" content="https://xiaolizi0v0.github.io/studio/games/yoyo-arena/">
+  <link rel="icon" href="./assets/logo.webp">
+  <link rel="stylesheet" href="./arena.css">
+  <script type="module" src="./arena.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#home" aria-label="YOYO ARENA 首页"><img src="./assets/logo.webp" width="36" height="36" alt=""><span>YOYO ARENA</span></a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="navigation">菜单</button>
+      <nav id="navigation" aria-label="主导航">
+        <a href="#home" aria-current="location">首页<small>HOME</small></a>
+        <a href="#news">资讯快报<small>NEWS</small></a>
+        <a href="#world">世界观<small>WORLD</small></a>
+        <a href="#collection">竞技图鉴<small>ROSTER</small></a>
+        <a href="#features">游戏特色<small>FEATURES</small></a>
+        <a href="#guide">上场指南<small>GUIDE</small></a>
+        <details class="services-nav"><summary>玩家服务<small>SERVICES</small></summary><div><a href="#support">账号与客服</a><a href="#store">充值中心</a><a href="#media">媒体中心</a></div></details>
+      </nav>
+      <a class="top-download" href="#download">下载中心 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <img class="hero-image" src="./assets/first-spin-key-art.webp" width="1672" height="941" alt="" fetchpriority="high">
+      <video class="hero-video" id="hero-video" muted playsinline loop preload="none" data-src="./assets/first-spin.mp4" aria-hidden="true"></video>
+      <div class="hero-shade"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="kicker season-kicker"><span>S0</span> FIRST SPIN</p>
+          <h1 id="hero-title">初旋</h1>
+          <p>六人入场，两两交锋。</p>
+        </div>
+        <div class="hero-tools" aria-label="首屏媒体控制">
+          <button class="quiet-action" id="background-toggle" type="button" hidden>播放背景</button>
+          <button class="quiet-action" id="sound-toggle" type="button" hidden>打开声音</button>
+          <button class="quiet-action" id="share-home" type="button">分享</button>
+          <span class="hero-notice" id="share-status" role="status"></span>
+        </div>
+      </div>
+      <div class="hero-dock">
+        <div class="wrap dock-inner">
+          <div class="campaigns" aria-label="当前专题">
+            <a class="campaign" href="./news/?id=first-spin"><img src="./assets/first-spin-key-art.webp" width="280" height="158" alt=""><span>赛季专题 <strong>旧馆公开赛</strong></span></a>
+            <a class="campaign" href="./news/?id=training-route"><img src="./assets/waiting.webp" width="280" height="158" alt=""><span>新手训练 <strong>初旋训练路线</strong></span></a>
+            <a class="campaign" href="./news/?id=character-films"><img src="./assets/starweave-cg.webp" width="280" height="158" alt=""><span>角色短片 <strong>六位选手的故事</strong></span></a>
+          </div>
+          <div class="dock-actions">
+            <a href="./assets/first-spin.mp4" data-film="login" class="watch-button"><span class="watch-icon"><span class="play-mark" aria-hidden="true"></span></span><span>观看预告<small>登录 CG · 50 秒</small></span></a>
+            <a href="#download" class="button primary game-download" id="hero-download"><span aria-hidden="true">↓</span> Windows 下载</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="news" class="section news-section" aria-labelledby="news-heading">
+      <div class="wrap" id="news-list">
+        <div class="section-head news-head">
+          <div><p class="kicker">ARENA NEWS</p><h2 id="news-heading">资讯快报</h2></div>
+          <div class="pills" data-filter-group="news" role="group" aria-label="资讯分类">
+            <button type="button" data-filter="featured" aria-pressed="true">赛季精选</button>
+            <button type="button" data-filter="all" aria-pressed="false">最新</button>
+            <button type="button" data-filter="news" aria-pressed="false">新闻</button>
+            <button type="button" data-filter="announcement" aria-pressed="false">公告</button>
+            <button type="button" data-filter="event" aria-pressed="false">活动</button>
+          </div>
+        </div>
+        <div id="news-items" class="news-grid" aria-live="polite"></div>
+        <div class="news-bottom">
+          <div class="paging" id="home-news-paging" aria-label="首页资讯翻页">
+            <button type="button" id="home-news-prev" aria-label="上组资讯">‹</button>
+            <span id="home-news-count" aria-live="polite"></span>
+            <button type="button" id="home-news-next" aria-label="下组资讯">›</button>
+          </div>
+          <a href="./news/" id="news-archive-link" class="text-link">查看全部资讯 <span aria-hidden="true">↗</span></a>
+        </div>
+        <noscript><p><a href="./news/">前往资讯列表</a>，或<a href="#world">浏览初旋赛季故事</a>。</p></noscript>
+      </div>
+    </section>
+
+    <section id="world" class="world-section" aria-labelledby="world-heading">
+      <div class="world-stage" aria-live="polite">
+        <img id="world-image" src="./assets/stage.webp" alt="旧体育馆的钛灰擂台" width="1600" height="900" loading="lazy">
+        <div class="wrap world-inner">
+          <div class="world-copy">
+            <p class="kicker">FIRST SPIN</p><h2 id="world-heading">初旋世界</h2>
+            <p class="world-tag" id="world-tag">赛季序章</p>
+            <h3 id="world-title">旧馆侧门</h3>
+            <p id="world-description">一处原本用来课后练球的旧馆，成了城里第一场溜溜球公开赛的起点。馆方只留出六席，这一次，第一次来的人也能拿到号码牌。</p>
+            <a href="./news/?id=first-spin" class="text-link">阅读赛季故事 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap world-tabs" id="world-tabs" role="group" aria-label="探索赛季场景"></div>
+    </section>
+
+    <section id="collection" class="wrap section" aria-labelledby="collection-heading">
+      <div class="section-head"><div><p class="kicker">ROSTER &amp; WORKSHOP</p><h2 id="collection-heading">竞技图鉴</h2></div>
+        <div class="pills view-switch" role="group" aria-label="图鉴类别"><button type="button" data-collection="heroes" aria-pressed="true" aria-controls="heroes-panel">角色</button><button type="button" data-collection="parts" aria-pressed="false" aria-controls="parts-panel">改装部件</button></div>
+      </div>
+      <div id="heroes-panel">
+        <div class="hero-showcase">
+          <div class="showcase-art"><img id="fighter-image" src="./assets/starweave.webp" width="420" height="510" alt="Starweave 角色立绘" loading="lazy"></div>
+          <div class="fighter-copy" aria-live="polite">
+            <p id="fighter-role" class="kicker">技巧 · Star Mesh</p>
+            <h3 id="fighter-name">STARWEAVE</h3>
+            <p id="fighter-description">宽松的节拍窗口让星织能接住绷紧的球线，在多次搭线后把连段收进掌心。</p>
+            <dl class="fighter-spec"><div><dt>招牌终结技</dt><dd id="fighter-finisher">Star Orbit</dd></div><div><dt>套装倾向</dt><dd id="fighter-kits">机巧 · 以太</dd></div></dl>
+            <a class="button secondary compact" id="fighter-film" href="./assets/starweave-cg.mp4" data-film="starweave"><span class="play-mark" aria-hidden="true"></span>观看角色 CG</a>
+          </div>
+        </div>
+        <div class="fighter-list" id="fighter-list" role="group" aria-label="选择角色"></div>
+      </div>
+      <div id="parts-panel" hidden><div id="part-grid" class="part-grid"></div><p class="section-note">竞技配装按当局发放。两件或四件同系列部件可激活套装效果。</p></div>
+    </section>
+
+    <section id="features" class="feature-section" aria-labelledby="features-heading">
+      <div class="feature-stage">
+        <img id="feature-image" src="./assets/arena.webp" width="1280" height="720" loading="lazy" alt="六人轮换赛的擂台">
+        <div class="wrap feature-inner">
+          <div class="feature-copy" aria-live="polite">
+            <p class="kicker">IN THE ARENA</p><h2 id="features-heading">游戏特色</h2>
+            <h3 id="feature-title">六人轮换，三场交锋</h3>
+            <p id="feature-description">六名选手两两配对。结束自己的对局后，可以观战本轮还在进行的场地，等各场对决结束再统一结算。</p>
+            <a href="#guide" id="feature-link" class="text-link">查看对局规则 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="feature-controls">
+            <div class="paging" aria-label="切换玩法">
+              <button type="button" data-feature-step="-1" aria-label="上一项玩法">‹</button>
+              <span id="feature-count" aria-live="polite">1 / 4</span>
+              <button type="button" data-feature-step="1" aria-label="下一项玩法">›</button>
+            </div>
+            <div class="pills" id="feature-tabs" role="group" aria-label="玩法列表"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="media" class="wrap section" aria-labelledby="media-heading">
+      <div class="section-head"><div><p class="kicker">MEDIA</p><h2 id="media-heading">媒体中心</h2></div><div class="pills view-switch" role="group" aria-label="媒体类型"><button type="button" data-media="films" aria-controls="films-panel" aria-pressed="true">影片</button><button type="button" data-media="gallery" aria-controls="gallery-panel" aria-pressed="false">场景美术</button></div></div>
+      <div id="films-panel" class="media-grid"></div>
+      <div id="gallery-panel" class="media-grid" hidden></div>
+      <noscript><a href="./assets/first-spin.mp4">播放 50 秒登录 CG</a></noscript>
+    </section>
+
+    <section id="guide" class="section guide-section" aria-labelledby="guide-heading">
+      <div class="wrap guide-layout">
+        <div class="section-head"><div><p class="kicker">PLAYER GUIDE</p><h2 id="guide-heading">上场指南</h2><p>从第一抛练到完整对局。</p></div></div>
+        <div class="guide-content">
+          <label class="guide-search">查找攻略<input id="guide-search" type="search" placeholder="例如 收球、连招、观战" maxlength="50"></label>
+          <div id="guide-results" class="guide-results" aria-live="polite" hidden></div>
+          <div class="pills" data-guide-switch role="group" aria-label="攻略分类"><button type="button" data-guide="controls" aria-pressed="true" aria-controls="controls-guide">基本操作</button><button type="button" data-guide="training" aria-pressed="false" aria-controls="training-guide">八节训练</button><button type="button" data-guide="matches" aria-pressed="false" aria-controls="matches-guide">对局规则</button></div>
+          <div id="controls-guide" class="guide-panel">
+            <dl class="controls"><div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>瞄准。两个方向可组合成斜向。</dd></div><div><dt><kbd>J</kbd></dt><dd>抛球。长按蓄力，松开出手。</dd></div><div><dt><kbd>K</kbd></dt><dd>搭线。在判定环闭合时按下。</dd></div><div><dt><kbd>Space</kbd></dt><dd>收球结算。连段最后一拍接住球。</dd></div><div><dt><kbd>Q</kbd></dt><dd>发动终结技，再跟随角色的节拍序列。</dd></div><div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>切换强攻、防守、干扰或蓄能。</dd></div></dl>
+          </div>
+          <div id="training-guide" class="guide-panel" hidden><ol id="lesson-list"></ol></div>
+          <div id="matches-guide" class="guide-panel" hidden><details open><summary>匹配与选角</summary><p>快速匹配尝试组成六人房，空位可由电脑补齐。自定义房由房主开赛，独立人机可直接开练。</p></details><details><summary>配对与观战</summary><p>每轮选手两两交手。打完当前对局便可切换到仍在进行的场地。所有对局结束后统一结算。</p></details><details><summary>补给与改装</summary><p>在补给阶段选择部件。检查槽位、套装效果和你的出手习惯，再带进下一轮。</p></details></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section download-section" aria-labelledby="download-heading">
+      <div class="wrap download-inner">
+        <div class="section-head"><div><p class="kicker">WINDOWS</p><h2 id="download-heading">下载中心</h2><p>启动器负责安装 Windows 客户端及后续更新。</p></div></div>
+        <div class="download-card"><img src="./assets/logo.webp" width="57" height="57" alt=""><div><h3>YOYO ARENA 启动器</h3><p id="download-status" role="status">公开安装包尚未发布。受邀玩家可使用测试邀请附带的安装指引。</p></div><a href="#install-guide" id="download-action" class="button primary compact">查看安装指南</a></div>
+        <details id="install-guide" class="install-guide"><summary>Windows 安装与更新</summary><ol><li>打开测试邀请提供的 Windows 启动器安装包。</li><li>在「设置 → 服务器」填入邀请提供的服务器地址。</li><li>点击「安装游戏」。启动器会下载并校验游戏包。</li><li>更新完成后点击「启动游戏」，在游戏登录页创建账号或以游客身份继续。</li></ol></details>
+      </div>
+    </section>
+
+    <section id="support" class="wrap section" aria-labelledby="support-heading">
+      <div class="section-head"><div><p class="kicker">PLAYER SERVICES</p><h2 id="support-heading">玩家服务</h2></div></div>
+      <div class="support-layout">
+        <div class="faq" aria-label="常见问题">
+          <details open><summary>在哪里注册、登录和退出账号？</summary><p>在游戏登录页注册或登录。Windows 版会记住登录状态，从游戏内个人主页可以退出登录。</p></details>
+          <details><summary>在哪里看 UID 和历史战报？</summary><p>个人主页和好友面板都可以复制十位 UID。进入「个人主页 → 历史战报」可查看近期战绩。</p></details>
+          <details><summary>为什么显示未开服或无法进入大厅？</summary><p>确认服务器地址和开服公告。遇到强制更新时，完成更新再进入大厅。</p></details>
+          <details><summary>如何修复游戏、清理缓存或查看安装位置？</summary><p>从启动器打开「游戏工具」，选择一键修复、清除游戏资源缓存或打开安装位置。</p></details>
+        </div>
+        <div class="service-cards">
+          <article><h3>账号中心</h3><p>在客户端管理账号、会话、好友与战报。</p><a id="account-action" href="#install-guide" class="text-link">查看客户端登录指南</a></article>
+          <article><h3>问题反馈</h3><p>记录版本、出现问题的步骤和设备环境，便于复现。</p><div class="service-actions"><button type="button" data-dialog="feedback" class="text-link">整理反馈</button><a href="https://www.taptap.cn/developer/493296" target="_blank" rel="noopener" class="text-link">工作室社区</a></div></article>
+          <article id="store"><h3>充值中心</h3><p id="store-status">当前没有开放官网充值项目。</p><a id="store-action" class="text-link" href="./news/?category=announcement">查看游戏公告</a></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner"><a class="brand" href="#home"><img src="./assets/logo.webp" width="32" height="32" alt=""><span>YOYO ARENA</span></a><nav aria-label="页脚"><a href="../../">晴川拾光工作室</a><a href="#support">帮助与反馈</a><button type="button" data-dialog="privacy">网站隐私说明</button><a href="#home">返回顶部</a></nav></div>
+  </footer>
+
+  <dialog id="media-dialog" class="media-dialog" aria-labelledby="media-dialog-title">
+    <div class="dialog-head"><h2 id="media-dialog-title"></h2><button type="button" data-close aria-label="关闭媒体窗口">×</button></div>
+    <video controls playsinline preload="metadata" id="dialog-video" hidden></video>
+    <img id="dialog-image" alt="" hidden>
+    <div class="gallery-toolbar" id="gallery-toolbar" hidden><button type="button" data-gallery-step="-1" aria-label="上一张画面">‹</button><a id="gallery-download" download>下载画面</a><button type="button" data-gallery-step="1" aria-label="下一张画面">›</button></div>
+  </dialog>
+
+
+  <dialog id="feedback-dialog" class="text-dialog" aria-labelledby="feedback-title">
+    <div class="dialog-head"><h2 id="feedback-title">整理问题反馈</h2><button type="button" data-close aria-label="关闭反馈">×</button></div>
+    <form id="feedback-form" class="dialog-copy">
+      <label>客户端版本<input name="version" maxlength="80" placeholder="例如 1.0.9"></label>
+      <label>设备和系统<input name="device" maxlength="120" placeholder="例如 Windows 11"></label>
+      <label>复现步骤<textarea name="issue" required maxlength="1600" rows="5"></textarea></label>
+      <p class="section-note">内容保留在当前窗口。请勿填写密码、登录凭据或私人联系方式。</p>
+      <div class="dialog-actions"><button class="button primary compact" type="submit">下载反馈草稿</button><button id="copy-feedback" class="button secondary compact" type="button">复制文字</button></div>
+      <p id="feedback-status" class="dialog-status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="privacy-dialog" class="text-dialog" aria-labelledby="privacy-title">
+    <div class="dialog-head"><h2 id="privacy-title">网站隐私说明</h2><button type="button" data-close aria-label="关闭隐私说明">×</button></div>
+    <div class="dialog-copy"><p>本站由 GitHub Pages 托管。浏览页面时，您的浏览器会向 GitHub 请求网页和媒体文件。GitHub 对访问数据的处理见其隐私声明。</p><p>反馈草稿在浏览器内生成。游戏账号和对局记录由玩家登录的游戏服务器处理。</p><p><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 隐私声明</a></p></div>
+  </dialog>
+</body>
+</html>
