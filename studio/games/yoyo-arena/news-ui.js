@@ -20,14 +20,29 @@ export function makeNewsCard(item, site, category) {
   card.href = site + 'news/?' + query;
   card.className = 'news-card';
 
+  const cover = document.createElement('div');
+  cover.className = 'news-card-art';
+
   const image = document.createElement('img');
-  image.src = site + 'assets/' + item.image;
+  image.className = 'news-cover-image';
+  image.src = site + 'assets/' + (item.cover || item.image);
   image.alt = '';
   image.width = 480;
   image.height = 270;
   image.loading = 'lazy';
+  cover.append(image);
+
+  if (item.character) {
+    const character = document.createElement('img');
+    character.className = 'news-cover-character';
+    character.src = site + 'assets/' + item.character;
+    character.alt = '';
+    character.loading = 'lazy';
+    cover.append(character);
+  }
 
   const text = document.createElement('div');
+  text.className = 'news-card-copy';
   const label = document.createElement('span');
   const title = document.createElement('h3');
   const summary = document.createElement('p');
@@ -35,6 +50,6 @@ export function makeNewsCard(item, site, category) {
   title.textContent = item.title;
   summary.textContent = item.summary;
   text.append(label, title, summary);
-  card.append(image, text);
+  card.append(cover, text);
   return card;
 }

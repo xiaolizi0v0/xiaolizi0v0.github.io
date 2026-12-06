@@ -84,6 +84,49 @@ addEventListener('scroll', trackSection, { passive: true });
 addEventListener('resize', trackSection);
 trackSection();
 
+const desktopWheel = matchMedia('(min-width: 851px) and (hover: hover) and (pointer: fine)');
+const scrollSections = all('main > section, body > .footer');
+const topbar = $('.topbar');
+let lastSectionWheel = -Infinity;
+let sectionScrollUntil = 0;
+
+addEventListener('wheel', event => {
+  if (!desktopWheel.matches || event.ctrlKey || event.shiftKey || event.deltaY === 0 ||
+      Math.abs(event.deltaX) > Math.abs(event.deltaY) || $('dialog[open]') ||
+      event.target.closest?.('input, textarea, select, .services-nav[open]')) return;
+
+  const now = performance.now();
+  if (now < sectionScrollUntil || now - lastSectionWheel < 155) {
+    if (event.cancelable) event.preventDefault();
+    lastSectionWheel = now;
+    return;
+  }
+
+  const headerHeight = topbar.getBoundingClientRect().height;
+  const current = scrollSections.findLastIndex(section => section.getBoundingClientRect().top <= headerHeight + 4);
+  if (current < 0) return;
+  const direction = Math.sign(event.deltaY);
+  const rect = scrollSections[current].getBoundingClientRect();
+  const room = direction > 0 ? rect.bottom - innerHeight : headerHeight - rect.top;
+  if (room > 4) {
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight
+      : event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
+    if (Math.abs(event.deltaY) * unit >= room && event.cancelable) {
+      event.preventDefault();
+      lastSectionWheel = now;
+      scrollBy({ top: room * direction, behavior: 'instant' });
+    }
+    return;
+  }
+
+  const next = scrollSections[current + direction];
+  if (!next || !event.cancelable) return;
+  event.preventDefault();
+  lastSectionWheel = now;
+  sectionScrollUntil = now + (reduceMotion.matches ? 140 : 480);
+  next.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+}, { passive: false });
+
 const params = new URLSearchParams(location.search);
 const deepLink = params.get('news');
 if (news.some(item => item.id === deepLink)) {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="overview-page">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -68,10 +68,11 @@
       </div>
     </section>
 
-    <section id="news" class="section news-section" aria-labelledby="news-heading">
-      <div class="wrap" id="news-list">
-        <div class="section-head news-head">
-          <div><p class="kicker">ARENA NEWS</p><h2 id="news-heading">资讯快报</h2></div>
+    <section id="news" class="news-section" aria-labelledby="news-heading">
+      <div class="news-masthead" id="news-list">
+        <span class="news-wordmark" aria-hidden="true">NEWS</span>
+        <div class="wrap news-head">
+          <h2 id="news-heading">资讯快报</h2>
           <div class="pills" data-filter-group="news" role="group" aria-label="资讯分类">
             <button type="button" data-filter="featured" aria-pressed="true">赛季精选</button>
             <button type="button" data-filter="all" aria-pressed="false">最新</button>
@@ -80,16 +81,20 @@
             <button type="button" data-filter="event" aria-pressed="false">活动</button>
           </div>
         </div>
-        <div id="news-items" class="news-grid" aria-live="polite"></div>
-        <div class="news-bottom">
-          <div class="paging" id="home-news-paging" aria-label="首页资讯翻页">
-            <button type="button" id="home-news-prev" aria-label="上组资讯">‹</button>
-            <span id="home-news-count" aria-live="polite"></span>
-            <button type="button" id="home-news-next" aria-label="下组资讯">›</button>
+      </div>
+      <div class="news-band">
+        <div class="wrap">
+          <div id="news-items" class="news-grid" aria-live="polite"></div>
+          <div class="news-bottom">
+            <div class="paging" id="home-news-paging" aria-label="首页资讯翻页">
+              <button type="button" id="home-news-prev" aria-label="上组资讯">‹</button>
+              <span id="home-news-count" aria-live="polite"></span>
+              <button type="button" id="home-news-next" aria-label="下组资讯">›</button>
+            </div>
+            <a href="./news/" id="news-archive-link" class="text-link">查看全部资讯 <span aria-hidden="true">↗</span></a>
           </div>
-          <a href="./news/" id="news-archive-link" class="text-link">查看全部资讯 <span aria-hidden="true">↗</span></a>
+          <noscript><p><a href="./news/">前往资讯列表</a>，或<a href="#world">浏览初旋赛季故事</a>。</p></noscript>
         </div>
-        <noscript><p><a href="./news/">前往资讯列表</a>，或<a href="#world">浏览初旋赛季故事</a>。</p></noscript>
       </div>
     </section>
 
@@ -151,13 +156,6 @@
       </div>
     </section>
 
-    <section id="media" class="wrap section" aria-labelledby="media-heading">
-      <div class="section-head"><div><p class="kicker">MEDIA</p><h2 id="media-heading">媒体中心</h2></div><div class="pills view-switch" role="group" aria-label="媒体类型"><button type="button" data-media="films" aria-controls="films-panel" aria-pressed="true">影片</button><button type="button" data-media="gallery" aria-controls="gallery-panel" aria-pressed="false">场景美术</button></div></div>
-      <div id="films-panel" class="media-grid"></div>
-      <div id="gallery-panel" class="media-grid" hidden></div>
-      <noscript><a href="./assets/first-spin.mp4">播放 50 秒登录 CG</a></noscript>
-    </section>
-
     <section id="guide" class="section guide-section" aria-labelledby="guide-heading">
       <div class="wrap guide-layout">
         <div class="section-head"><div><p class="kicker">PLAYER GUIDE</p><h2 id="guide-heading">上场指南</h2><p>从第一抛练到完整对局。</p></div></div>
@@ -172,6 +170,13 @@
           <div id="matches-guide" class="guide-panel" hidden><details open><summary>匹配与选角</summary><p>快速匹配尝试组成六人房，空位可由电脑补齐。自定义房由房主开赛，独立人机可直接开练。</p></details><details><summary>配对与观战</summary><p>每轮选手两两交手。打完当前对局便可切换到仍在进行的场地。所有对局结束后统一结算。</p></details><details><summary>补给与改装</summary><p>在补给阶段选择部件。检查槽位、套装效果和你的出手习惯，再带进下一轮。</p></details></div>
         </div>
       </div>
+    </section>
+
+    <section id="media" class="wrap section" aria-labelledby="media-heading">
+      <div class="section-head"><div><p class="kicker">MEDIA</p><h2 id="media-heading">媒体中心</h2></div><div class="pills view-switch" role="group" aria-label="媒体类型"><button type="button" data-media="films" aria-controls="films-panel" aria-pressed="true">影片</button><button type="button" data-media="gallery" aria-controls="gallery-panel" aria-pressed="false">场景美术</button></div></div>
+      <div id="films-panel" class="media-grid"></div>
+      <div id="gallery-panel" class="media-grid" hidden></div>
+      <noscript><a href="./assets/first-spin.mp4">播放 50 秒登录 CG</a></noscript>
     </section>
 
     <section id="download" class="section download-section" aria-labelledby="download-heading">
