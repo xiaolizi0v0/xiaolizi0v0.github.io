@@ -37,6 +37,7 @@ summary { cursor:pointer }
 .topbar-inner { min-height:var(--nav-height); padding-inline:clamp(1rem,3vw,3.5rem); display:flex; gap:1.3rem; align-items:center; justify-content:space-between }
 .brand { display:inline-flex; align-items:center; gap:.62rem; font:italic 800 clamp(1.15rem,1.7vw,1.52rem)/1 var(--display); letter-spacing:.045em; white-space:nowrap }
 .brand img { object-fit:contain; flex:none }
+.topbar .brand img { display:block; width:clamp(8.75rem,15vw,12rem); height:auto }
 #navigation { display:flex; align-items:stretch; justify-content:center; gap:clamp(.72rem,2vw,2rem) }
 #navigation>a,.services-nav>summary { position:relative; min-height:var(--nav-height); display:flex; flex-direction:column; justify-content:center; gap:.18rem; color:#d1d9e5; font-size:.91rem; line-height:1.15; font-weight:700; white-space:nowrap }
 #navigation small { font-size:.62rem; color:#a4b4c9; letter-spacing:.1em; font-weight:500 }
