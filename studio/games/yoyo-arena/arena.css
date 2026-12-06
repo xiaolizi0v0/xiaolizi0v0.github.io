@@ -33,7 +33,7 @@ summary { cursor:pointer }
 .skip { position:fixed; top:.55rem; left:1rem; z-index:20; background:#edf3fc; color:#14202e; padding:.5rem .8rem; transform:translateY(-160%) }
 .skip:focus { transform:none }
 
-.topbar { position:sticky; top:0; z-index:8; background:#111620f3; border-bottom:1px solid var(--line); backdrop-filter:blur(16px) }
+.topbar { position:sticky; top:0; z-index:10; background:#111620c9; border-bottom:1px solid var(--line); backdrop-filter:blur(12px) }
 .topbar-inner { min-height:var(--nav-height); padding-inline:clamp(1rem,3vw,3.5rem); display:flex; gap:1.3rem; align-items:center; justify-content:space-between }
 .brand { display:inline-flex; align-items:center }
 .brand img { display:block; flex:none; width:clamp(8.75rem,15vw,12rem); height:auto }
@@ -53,7 +53,8 @@ summary { cursor:pointer }
 .top-download span { margin-left:.25rem }
 .menu-toggle { display:none }
 
-.hero { position:relative; isolation:isolate; min-height:calc(100svh - var(--nav-height)); display:flex; flex-direction:column; overflow:hidden; background:#1a202b }
+.hero,.archive-banner { margin-block-start:calc(-1px - var(--nav-height)); padding-block-start:calc(1px + var(--nav-height)) }
+.hero { position:relative; isolation:isolate; min-height:100svh; display:flex; flex-direction:column; overflow:hidden; background:#1a202b }
 .hero-image,.hero-video,.hero-shade { position:absolute; inset:0; width:100%; height:100% }
 .hero-image,.hero-video { object-fit:cover; object-position:65% center; z-index:-3 }
 .hero-video { z-index:-2; opacity:0; transition:opacity .58s ease }
@@ -685,7 +686,6 @@ dialog::backdrop{background:#080c17ba;backdrop-filter:blur(9px)}
   .section-head { margin-bottom:1rem; gap:.65rem }
   .topbar-inner { padding-inline:.7rem }
   .top-download,.menu-toggle { padding:.38rem .45rem; font-size:.78rem }
-  .hero { min-height:calc(100svh - var(--nav-height)) }
   .hero-image { object-position:78% 40% }
   .hero-video { object-position:63% 40% }
   .hero-inner { min-height:22rem; padding:2rem 0 1rem; align-items:end; gap:.48rem }

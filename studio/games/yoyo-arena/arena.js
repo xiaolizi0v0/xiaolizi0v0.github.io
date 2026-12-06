@@ -260,15 +260,10 @@ const fighterList = $('#fighter-list');
 const fighterRail = $('#fighter-rail');
 const rosterStage = $('.roster-stage');
 const fighterPreview = $('#fighter-preview');
-const fighterLossless = $('#fighter-preview-lossless');
 const fighterPreviewToggle = $('#fighter-preview-toggle');
-const fighterPreviews = [fighterPreview, fighterLossless];
-const losslessFighterClips = 'https://github.com/xiaolizi0v0/xiaolizi0v0.github.io/releases/download/s0-roster-motion-4x/';
 let selectedFighter;
 let rosterVisible = false;
 let fighterMotionWanted = !reduceMotion.matches;
-let fighterLosslessRetryTimer;
-let fighterLosslessRetried = false;
 
 fighterList.innerHTML = fighters.map(fighter =>
   '<button type="button" data-fighter="' + fighter.id + '"><img src="' + asset(fighter.id + '-thumb.webp') + '" alt="" width="320" height="180" loading="lazy"><span>' + fighter.name + '</span></button>'
@@ -284,79 +279,32 @@ function motionCanPlay() {
 }
 
 function pauseFighterPreview() {
-  for (const video of fighterPreviews) video.pause();
+  fighterPreview.pause();
   fighterPreviewToggle.textContent = '播放片段';
 }
 
-function startFighterVideo(video) {
-  if (!video.paused || video.error) return;
-  void video.play().catch(() => {});
-}
-
-function startLosslessPreview() {
-  if (!motionCanPlay() || fighterLossless.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA ||
-      !fighterLossless.paused || fighterLossless.error) return;
-  const time = fighterPreview.currentTime;
-  const ranges = fighterLossless.buffered;
-  for (let index = 0; index < ranges.length; index++) {
-    if (time >= ranges.start(index) && time < ranges.end(index)) {
-      fighterLossless.currentTime = time;
-      break;
-    }
-  }
-  startFighterVideo(fighterLossless);
+function fighterPreviewSource(saveData = false) {
+  return asset(selectedFighter.id + (saveData ? '-preview.mp4?v=poster-motion' : '-preview-4x.mp4'));
 }
 
 function playFighterPreview() {
   if (!motionCanPlay()) return;
-  if (!fighterPreview.getAttribute('src')) {
-    fighterPreview.src = asset(selectedFighter.id + '-preview.mp4?v=poster-motion');
+  if (!fighterPreview.hasAttribute('src')) {
+    fighterPreview.src = fighterPreviewSource(navigator.connection?.saveData);
   }
-  if (fighterLossless.paused) startFighterVideo(fighterPreview);
-  if (!navigator.connection?.saveData && !fighterLossless.getAttribute('src')) {
-    fighterLossless.preload = 'auto';
-    const retryQuery = fighterLosslessRetried ? '?retry=1' : '';
-    fighterLossless.src = losslessFighterClips + selectedFighter.id + '-preview-lossless.mp4' + retryQuery;
+  if (fighterPreview.paused && !fighterPreview.error) {
+    void fighterPreview.play().catch(() => {});
   }
-  startLosslessPreview();
-}
-
-function showOriginalPreview() {
-  const wasShowingLossless = fighterLossless.classList.contains('is-playing');
-  fighterLossless.classList.remove('is-playing');
-  if (!motionCanPlay()) return;
-  const duration = fighterPreview.duration;
-  if (wasShowingLossless && fighterPreview.paused && Number.isFinite(duration) && duration > 0) {
-    fighterPreview.currentTime = fighterLossless.currentTime % duration;
-  }
-  startFighterVideo(fighterPreview);
-}
-
-function retryLosslessPreview(delay) {
-  if (fighterLosslessRetried || fighterLosslessRetryTimer || !motionCanPlay()) return;
-  fighterLosslessRetryTimer = setTimeout(() => {
-    fighterLosslessRetryTimer = undefined;
-    if (!motionCanPlay() || fighterLossless.readyState >= HTMLMediaElement.HAVE_METADATA) return;
-    fighterLosslessRetried = true;
-    fighterLossless.removeAttribute('src');
-    fighterLossless.load();
-    playFighterPreview();
-  }, delay);
 }
 
 function showFighter(id) {
   const fighter = fighters.find(item => item.id === id);
   if (!fighter) return;
-  clearTimeout(fighterLosslessRetryTimer);
-  fighterLosslessRetryTimer = undefined;
-  fighterLosslessRetried = false;
   pauseFighterPreview();
-  for (const video of fighterPreviews) {
-    video.classList.remove('is-playing');
-    if (video.hasAttribute('src')) {
-      video.removeAttribute('src');
-      video.load();
-    }
+  fighterPreview.classList.remove('is-playing');
+  if (fighterPreview.hasAttribute('src')) {
+    fighterPreview.removeAttribute('src');
+    fighterPreview.load();
   }
   selectedFighter = fighter;
   const index = fighters.indexOf(fighter);
@@ -402,23 +350,11 @@ fighterPreview.addEventListener('playing', () => {
 });
 fighterPreview.addEventListener('error', () => {
   fighterPreview.classList.remove('is-playing');
-  if (fighterLossless.paused) fighterPreviewToggle.textContent = '播放片段';
-});
-fighterLossless.addEventListener('loadedmetadata', () => {
-  clearTimeout(fighterLosslessRetryTimer);
-  fighterLosslessRetryTimer = undefined;
-});
-fighterLossless.addEventListener('canplaythrough', startLosslessPreview);
-fighterLossless.addEventListener('playing', () => {
-  fighterLossless.classList.add('is-playing');
-  fighterPreview.pause();
-  fighterPreviewToggle.textContent = '暂停片段';
-});
-fighterLossless.addEventListener('waiting', showOriginalPreview);
-fighterLossless.addEventListener('stalled', () => retryLosslessPreview(16000));
-fighterLossless.addEventListener('error', () => {
-  showOriginalPreview();
-  retryLosslessPreview(1800);
+  fighterPreviewToggle.textContent = '播放片段';
+  if (fighterPreview.getAttribute('src') === fighterPreviewSource()) {
+    fighterPreview.src = fighterPreviewSource(true);
+    playFighterPreview();
+  }
 });
 new IntersectionObserver(([entry]) => {
   rosterVisible = entry.intersectionRatio >= .45;
