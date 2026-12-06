@@ -260,14 +260,14 @@ summary { cursor:pointer }
 .world-tag { font-size:.82rem; color:#d2e2f6 }
 .world-copy>p:not(.kicker) { color:#dee5ef; line-height:1.75 }
 .world-copy .text-link { margin-top:.9rem }
-.world-route { --route-white-limit:32%; position:relative; isolation:isolate }
+.world-route { --route-white-limit:27%; position:relative; isolation:isolate }
 .world-route::before {
   position:absolute;
   z-index:-1;
   inset:0;
   content:"";
   pointer-events:none;
-  background:linear-gradient(0deg,#fff 0%,#f9fbff var(--route-white-limit),#e5edf8b0 46%,#dae6f447 57%,#dae6f400 69%);
+  background:linear-gradient(0deg,#fff 0%,#f9fbff var(--route-white-limit),#e5edf8b0 39%,#dae6f438 49%,#dae6f400 58%);
 }
 .world-tabs {
   --route-padding: .8rem;
@@ -309,8 +309,21 @@ summary { cursor:pointer }
 .world-tabs button:is(:hover,[aria-pressed=true]) img { border-color:#d4e7ff; box-shadow:0 0 0 1px #8cb0d654 }
 .world-tabs button[aria-pressed=true] .world-stop-node { background:#f3f8ff; box-shadow:0 0 0 3px #9cbdea6b }
 .world-tabs button:focus-visible { outline-color:#88abd5 }
-.feature-section { position:relative; overflow:hidden; background:radial-gradient(ellipse at center,#24334a,#101722 76%) }
-.feature-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+.feature-section { position:relative; overflow:hidden; background:#101722 }
+.feature-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 74% }
+@media(min-aspect-ratio: 12/5) {
+  .feature-poster { object-position:center 87% }
+}
+@media(max-aspect-ratio: 3/2) {
+  .feature-section::before {
+    position:absolute;
+    inset:-2rem;
+    content:"";
+    background:linear-gradient(#121b2d4f,#0d1423a6),url("./assets/s0-first-spin-season-poster.webp") center/cover;
+    filter:blur(23px);
+  }
+  .feature-poster { object-fit:contain; object-position:center }
+}
 
 .collection-section { position:relative; background:#121924 }
 .roster-header {
@@ -715,7 +728,7 @@ dialog::backdrop{background:#080c17ba;backdrop-filter:blur(9px)}
   .world-section::before { background:linear-gradient(0deg,#0b111df7,#0b111d90 42%,transparent 75%) }
   .world-copy { padding-block:1.2rem; max-width:100% }
   .world-copy h2 { margin-bottom:.75rem }
-  .world-route { --route-white-limit:29% }
+  .world-route { --route-white-limit:24% }
   .world-tabs { --route-padding:.58rem; --route-caption-height:1.95rem; --route-gap:.32rem }
   .part-grid article { padding:.65rem }
   .part-grid img { height:6.5rem }
