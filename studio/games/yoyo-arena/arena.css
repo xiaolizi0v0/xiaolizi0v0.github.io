@@ -262,14 +262,6 @@ summary { cursor:pointer }
 .world-copy>p:not(.kicker) { color:#dee5ef; line-height:1.75 }
 .world-copy .text-link { margin-top:.9rem }
 .world-route { position:relative; isolation:isolate }
-.world-route::before {
-  position:absolute;
-  z-index:-1;
-  inset:0;
-  content:"";
-  pointer-events:none;
-  background:var(--arena-bottom-fade);
-}
 .world-tabs {
   --route-padding: .8rem;
   --route-caption-height: 2.25rem;
