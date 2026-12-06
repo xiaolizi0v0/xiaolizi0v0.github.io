@@ -11,7 +11,7 @@ export const fighters = [
   { id: 'tangle', name: 'Tangle', role: '干扰', yoyo: 'Coiling Thread', finisher: 'Thousand Coils', kits: '以太 · 回簧', color: '#e0a3da', film: '第一拍往左', filmRevision: 'first-beat-left-r2', description: '擅长捕捉重复的线路，用干扰打断对手的连续动作，再改变下一拍的方向。' },
   { id: 'starweave', name: 'Starweave', role: '技巧', yoyo: 'Star Mesh', finisher: 'Star Orbit', kits: '机巧 · 以太', color: '#b9a9fb', film: '第八条线', description: '有更宽的节拍窗口。在不同的搭线点之间保持稳定，最后用一次准确的回收完成连段。' },
   { id: 'gale', name: 'Gale', role: '速度', yoyo: 'Shadowstreak', finisher: 'Triple Streak', kits: '疾风 · 机巧', color: '#8ae2f0', film: '再接一拍', filmRevision: 'side-door-r2', description: '飞快的动作让他能抢先变线。判断何时放慢一拍，才能把最快的一抛接回来。' },
-  { id: 'lumen', name: 'Lumen', role: '均衡', yoyo: 'Lightwheel', finisher: 'Lightloop', kits: '机巧 · 磐石', color: '#d4edf5', film: '第六张牌', description: '招式之间衔接从容，攻守切换稳定。清楚地判断每一拍，再把球稳稳收回手中。' }
+  { id: 'lumen', name: 'Lumen', role: '均衡', yoyo: 'Lightwheel', finisher: 'Lightloop', kits: '机巧 · 磐石', color: '#d4edf5', film: '第六张牌', filmRevision: 'sixth-tag-r2', description: '招式之间衔接从容，攻守切换稳定。清楚地判断每一拍，再把球稳稳收回手中。' }
 ];
 
 export const parts = [

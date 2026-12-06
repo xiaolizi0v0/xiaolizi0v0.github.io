@@ -1,4 +1,4 @@
-import { fighters, lessons, parts, world } from './content.js?v=s0-tangle-first-beat-left';
+import { fighters, lessons, parts, world } from './content.js?v=s0-lumen-sixth-tag';
 import { makeNewsCard, news, newsInCategory } from './news-ui.js';
 
 const $ = selector => document.querySelector(selector);
