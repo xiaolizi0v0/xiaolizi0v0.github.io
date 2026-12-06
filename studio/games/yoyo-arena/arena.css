@@ -250,24 +250,24 @@ summary { cursor:pointer }
 .paging :is(button:not(:disabled),a):hover,.paging a[aria-current] { border-color:#d6e5f4; background:#495972 }
 .paging span { min-width:2.4rem; text-align:center }
 
-.world-section { display:flex; flex-direction:column; background:#161f2c; border-block:1px solid var(--line) }
-.world-stage { isolation:isolate; position:relative; flex:1 0 auto; min-height:clamp(22rem,48vh,41rem); display:grid; align-items:center; overflow:hidden }
-.world-stage::before { position:absolute; inset:0; z-index:-1; content:""; background:linear-gradient(90deg,#0b111deb,#0b111d97 32%,transparent 69%),linear-gradient(0deg,#0a0f19a3,transparent 49%) }
-.world-stage>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2 }
+.world-section { display:flex; flex-direction:column; isolation:isolate; position:relative; background:#161f2c; border-block:1px solid var(--line) }
+.world-stage { flex:1 0 auto; min-height:clamp(22rem,48vh,41rem); display:grid; align-items:center }
+.world-section::before { position:absolute; inset:0; z-index:-1; content:""; background:linear-gradient(90deg,#0b111deb,#0b111d97 32%,transparent 69%),linear-gradient(0deg,#0a0f19a3,transparent 49%) }
+.world-section>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2 }
 .world-copy { padding-block:2rem; max-width:29rem; text-shadow:0 1px 14px #0a0d15d9 }
 .world-copy h2 { font-size:clamp(1.75rem,3.3vw,3rem); margin:.36rem 0 1.5rem }
 .world-copy h3 { font-size:clamp(1.7rem,3.8vw,3.7rem); margin:.25rem 0 .55rem; line-height:1.15 }
 .world-tag { font-size:.82rem; color:#d2e2f6 }
 .world-copy>p:not(.kicker) { color:#dee5ef; line-height:1.75 }
 .world-copy .text-link { margin-top:.9rem }
-.world-route { position:relative; isolation:isolate }
+.world-route { --route-white-limit:32%; position:relative; isolation:isolate }
 .world-route::before {
   position:absolute;
   z-index:-1;
-  inset:-4.7rem 0 0;
+  inset:0;
   content:"";
   pointer-events:none;
-  background:linear-gradient(180deg,#e0ecfb00 0%,#e6f0fb73 18%,#f0f6fced 37%,#f9fbff 62%,#fff 100%);
+  background:linear-gradient(0deg,#fff 0%,#f9fbff var(--route-white-limit),#e5edf8b0 46%,#dae6f447 57%,#dae6f400 69%);
 }
 .world-tabs {
   --route-padding: .8rem;
@@ -284,7 +284,7 @@ summary { cursor:pointer }
   inset-inline:12.5%;
   top:calc(var(--route-padding) + var(--route-caption-height) + var(--route-gap) + var(--route-node-size) / 2);
   height:1px;
-  background:#94aac3;
+  background:#b4c8df99;
   content:"";
   pointer-events:none;
 }
@@ -301,15 +301,14 @@ summary { cursor:pointer }
   background:none;
   text-align:center;
 }
-.world-stop-caption { display:grid; gap:.15rem; line-height:1.15; color:#293d58 }
+.world-stop-caption { display:grid; gap:.15rem; line-height:1.15; color:#eff5ff; text-shadow:0 1px 8px #0b1325 }
 .world-stop-caption strong { font-size:clamp(.74rem,1.17vw,1rem) }
-.world-stop-caption small { color:#516983; font-size:clamp(.62rem,.83vw,.78rem) }
-.world-stop-node { width:var(--route-node-size); height:var(--route-node-size); border:1px solid #6b85a2; border-radius:1px; transform:rotate(45deg); background:#ecf3fc }
+.world-stop-caption small { color:#d0dced; font-size:clamp(.62rem,.83vw,.78rem) }
+.world-stop-node { width:var(--route-node-size); height:var(--route-node-size); border:1px solid #d2dff0; border-radius:1px; transform:rotate(45deg); background:#40536b }
 .world-tabs button img { width:min(8.25rem,calc(100% - .55rem)); height:auto; aspect-ratio:16/9; object-fit:cover; border:1px solid #9caec4 }
-.world-tabs button:is(:hover,[aria-pressed=true]) img { border-color:#5276a0; box-shadow:0 0 0 1px #8cb0d654 }
-.world-tabs button[aria-pressed=true] .world-stop-node { background:#385e8d; box-shadow:0 0 0 3px #9cbdea6b }
-.world-tabs button:is(:hover,[aria-pressed=true]) strong { color:#183d69 }
-.world-tabs button:focus-visible { outline-color:#35547a }
+.world-tabs button:is(:hover,[aria-pressed=true]) img { border-color:#d4e7ff; box-shadow:0 0 0 1px #8cb0d654 }
+.world-tabs button[aria-pressed=true] .world-stop-node { background:#f3f8ff; box-shadow:0 0 0 3px #9cbdea6b }
+.world-tabs button:focus-visible { outline-color:#88abd5 }
 .feature-section { position:relative; overflow:hidden; background:radial-gradient(ellipse at center,#24334a,#101722 76%) }
 .feature-poster { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
 
@@ -713,9 +712,10 @@ dialog::backdrop{background:#080c17ba;backdrop-filter:blur(9px)}
   .news-grid .news-card-copy { padding:.45rem .06rem .2rem }
   .news-grid .news-card-copy h3 { font-size:.83rem }
   .world-stage { min-height:25rem; align-items:end }
-  .world-stage::before { background:linear-gradient(0deg,#0b111df7,#0b111d90 42%,transparent 75%) }
-  .world-copy { padding-block:1.2rem 5.1rem; max-width:100% }
+  .world-section::before { background:linear-gradient(0deg,#0b111df7,#0b111d90 42%,transparent 75%) }
+  .world-copy { padding-block:1.2rem; max-width:100% }
   .world-copy h2 { margin-bottom:.75rem }
+  .world-route { --route-white-limit:29% }
   .world-tabs { --route-padding:.58rem; --route-caption-height:1.95rem; --route-gap:.32rem }
   .part-grid article { padding:.65rem }
   .part-grid img { height:6.5rem }
