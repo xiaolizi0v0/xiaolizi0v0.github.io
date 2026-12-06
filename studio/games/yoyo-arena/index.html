@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://xiaolizi0v0.github.io/studio/games/yoyo-arena/assets/first-spin-key-art.webp">
   <meta property="og:url" content="https://xiaolizi0v0.github.io/studio/games/yoyo-arena/">
   <link rel="icon" href="./assets/logo.webp">
-  <link rel="stylesheet" href="./arena.css">
-  <script type="module" src="./arena.js"></script>
+  <link rel="stylesheet" href="./arena.css?v=s0-feature-poster">
+  <script type="module" src="./arena.js?v=s0-feature-poster"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -46,10 +46,18 @@
           <h1 id="hero-title">初旋</h1>
           <p>六人入场，两两交锋。</p>
         </div>
-        <div class="hero-tools" aria-label="首屏媒体控制">
-          <button class="quiet-action" id="background-toggle" type="button" hidden>播放背景</button>
-          <button class="quiet-action" id="sound-toggle" type="button" hidden>打开声音</button>
-          <button class="quiet-action" id="share-home" type="button">分享</button>
+        <div class="hero-tools" role="group" aria-label="首屏媒体控制">
+          <button class="hero-tool" id="background-toggle" type="button" aria-controls="hero-video" aria-label="播放背景" title="播放背景" hidden>
+            <svg class="hero-tool-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18 12l-10 6.5z" fill="currentColor" stroke="none"/></svg>
+            <svg class="hero-tool-active" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.3" height="13" rx="1" fill="currentColor" stroke="none"/><rect x="13.7" y="5.5" width="3.3" height="13" rx="1" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="hero-tool" id="sound-toggle" type="button" aria-controls="hero-video" aria-label="打开声音" title="打开声音" hidden>
+            <svg class="hero-tool-idle" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 5.5 7 9H3.5v6H7l4.5 3.5zM16 9.5l5 5m0-5-5 5"/></svg>
+            <svg class="hero-tool-active" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 5.5 7 9H3.5v6H7l4.5 3.5zM15.1 8.5a5 5 0 0 1 0 7m2.8-10a9.3 9.3 0 0 1 0 13"/></svg>
+          </button>
+          <button class="hero-tool" id="share-home" type="button" aria-label="分享官网" title="分享官网">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.35 10.72 7.3-3.96m-7.3 6.52 7.3 3.96"/></svg>
+          </button>
           <span class="hero-notice" id="share-status" role="status"></span>
         </div>
       </div>
@@ -154,26 +162,9 @@
       <div id="parts-panel" class="wrap" hidden><div id="part-grid" class="part-grid"></div><p class="section-note">竞技配装按当局发放。两件或四件同系列部件可激活套装效果。</p></div>
     </section>
 
-    <section id="features" class="feature-section" aria-labelledby="features-heading">
-      <div class="feature-stage">
-        <img id="feature-image" src="./assets/arena.webp" width="1280" height="720" loading="lazy" alt="六人轮换赛的擂台">
-        <div class="wrap feature-inner">
-          <div class="feature-copy" aria-live="polite">
-            <p class="kicker">IN THE ARENA</p><h2 id="features-heading">游戏特色</h2>
-            <h3 id="feature-title">六人轮换，三场交锋</h3>
-            <p id="feature-description">六名选手两两配对。结束自己的对局后，可以观战本轮还在进行的场地，等各场对决结束再统一结算。</p>
-            <a href="#guide" id="feature-link" class="text-link">查看对局规则 <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="feature-controls">
-            <div class="paging" aria-label="切换玩法">
-              <button type="button" data-feature-step="-1" aria-label="上一项玩法">‹</button>
-              <span id="feature-count" aria-live="polite">1 / 4</span>
-              <button type="button" data-feature-step="1" aria-label="下一项玩法">›</button>
-            </div>
-            <div class="pills" id="feature-tabs" role="group" aria-label="玩法列表"></div>
-          </div>
-        </div>
-      </div>
+    <section id="features" class="feature-section" aria-label="游戏特色">
+      <img class="feature-poster" src="./assets/s0-first-spin-season-poster.webp" width="1672" height="941" loading="lazy"
+        alt="S0 初旋 FIRST SPIN 赛季海报。Lumen 位于前景中央，五位选手分布在竞技场各层。">
     </section>
 
     <section id="guide" class="section guide-section" aria-labelledby="guide-heading">

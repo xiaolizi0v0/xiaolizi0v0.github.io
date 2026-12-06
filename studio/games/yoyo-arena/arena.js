@@ -168,8 +168,15 @@ let backgroundWanted = !reduceMotion.matches && !navigator.connection?.saveData;
 let heroVisible = false;
 
 function updateFilmControls() {
-  backgroundToggle.textContent = background.paused ? '播放背景' : '暂停背景';
-  soundToggle.textContent = background.muted ? '打开声音' : '关闭声音';
+  const controls = [
+    [backgroundToggle, !background.paused, background.paused ? '播放背景' : '暂停背景'],
+    [soundToggle, !background.muted, background.muted ? '打开声音' : '关闭声音']
+  ];
+  for (const [button, active, label] of controls) {
+    button.toggleAttribute('data-active', active);
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
   soundToggle.hidden = background.paused;
 }
 
@@ -234,7 +241,12 @@ $('#share-home').addEventListener('click', async () => {
 });
 
 const worldTabs = $('#world-tabs');
-worldTabs.innerHTML = world.map((place, index) => '<button type="button" data-world="' + index + '" aria-pressed="' + (index === 0) + '"><img src="' + asset(place.image) + '" width="132" height="74" alt="" loading="lazy"><span>' + place.name + '</span></button>').join('');
+worldTabs.innerHTML = world.map((place, index) =>
+  '<button type="button" data-world="' + index + '" aria-pressed="' + (index === 0) + '">' +
+  '<span class="world-stop-caption"><strong>' + place.name + '</strong><small>' + place.tag + '</small></span>' +
+  '<span class="world-stop-node" aria-hidden="true"></span>' +
+  '<img src="' + asset(place.image) + '" width="132" height="74" alt="" loading="lazy"></button>'
+).join('');
 bindSwitch('#world-tabs', 'world', value => {
   const place = world[Number(value)];
   $('#world-title').textContent = place.name;
@@ -427,44 +439,6 @@ $('#part-grid').innerHTML = parts.map(part =>
   '<article><img src="' + asset(part.image) + '" width="128" height="128" alt="" loading="lazy"><h3>' + part.title + '</h3><p>' + part.copy + '</p></article>'
 ).join('');
 $('#lesson-list').innerHTML = lessons.map(lesson => '<li><strong>' + lesson[0] + '</strong><span>' + lesson[1] + '</span></li>').join('');
-
-const features = [
-  { name: '轮换对决', title: '六人轮换，三场交锋', image: 'arena.webp', alt: '六人轮换赛的擂台', copy: '六名选手两两配对。结束自己的对局后，可以观战本轮还在进行的场地，等各场对决结束再统一结算。', action: '查看对局规则', href: '?guide=matches#guide', guide: 'matches' },
-  { name: '球具改装', title: '在工坊换一套打法', image: 'workshop.webp', alt: '竞技部件与维修工具陈列在工坊中', copy: '球体、轴承、球线和回收垫改变出手和回收节奏。组合两件或四件同系列部件，激活套装效果。', action: '查看改装部件', href: '#collection' },
-  { name: '好友同场', title: '约好友来同场较量', image: 'waiting.webp', alt: '带观赛屏的候场室', copy: '同服好友可通过 UID 添加。用房间码或邀请加入自定义房，由房主开始比赛。', action: '查看联机与账号指南', href: '#support' },
-  { name: '新手训练', title: '从第一抛练到终结技', image: 'stage.webp', alt: '空旷的训练球台', copy: '从抛球、搭线与收球学起。八节课程可以重复练习，最后在人机赛里跑完一场六人对局。', action: '查看训练课程', href: '?guide=training#guide', guide: 'training' }
-];
-const featureTabs = $('#feature-tabs');
-featureTabs.innerHTML = features.map((feature, index) => '<button type="button" data-feature="' + index + '" aria-pressed="' + (index === 0) + '">' + feature.name + '</button>').join('');
-let activeFeature = 0;
-function showFeature(index) {
-  activeFeature = (index + features.length) % features.length;
-  const feature = features[activeFeature];
-  choose(featureTabs, 'feature', String(activeFeature));
-  $('#feature-image').src = asset(feature.image);
-  $('#feature-image').alt = feature.alt;
-  $('#feature-title').textContent = feature.title;
-  $('#feature-description').textContent = feature.copy;
-  const link = $('#feature-link');
-  link.firstChild.textContent = feature.action + ' ';
-  link.href = feature.href;
-  link.dataset.jumpGuide = feature.guide || '';
-  $('#feature-count').textContent = (activeFeature + 1) + ' / ' + features.length;
-}
-bindSwitch('#feature-tabs', 'feature', index => showFeature(Number(index)));
-all('[data-feature-step]').forEach(button => {
-  button.addEventListener('click', () => showFeature(activeFeature + Number(button.dataset.featureStep)));
-});
-showFeature(0);
-$('#feature-link').addEventListener('click', event => {
-  const link = event.currentTarget;
-  if (link.dataset.jumpGuide) {
-    event.preventDefault();
-    openGuide(link.dataset.jumpGuide);
-  } else if (link.hash === '#collection') {
-    $('[data-collection=parts]').click();
-  }
-});
 
 const guideTitles = { controls: '基本操作', training: '八节训练', matches: '对局规则' };
 function openGuide(topic) {
