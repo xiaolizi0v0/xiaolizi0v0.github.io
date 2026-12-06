@@ -293,9 +293,11 @@ function showFighter(id) {
   $('#fighter-description').textContent = fighter.description;
   $('#fighter-finisher').textContent = fighter.finisher;
   $('#fighter-kits').textContent = fighter.kits;
-  $('#fighter-film').href = asset(id + '-cg.mp4');
-  $('#fighter-film').dataset.film = id;
-  $('#fighter-film-name').textContent = '《' + fighter.film + '》';
+  const film = $('#fighter-film');
+  film.href = asset(id + '-cg.mp4');
+  film.dataset.film = id;
+  film.setAttribute('aria-label', '观看 ' + fighter.name + ' 完整 CG《' + fighter.film + '》');
+  $('#fighter-details').open = false;
   if (rosterVisible && !reduceMotion.matches) playFighterPreview();
 }
 bindSwitch('#fighter-list', 'fighter', showFighter);

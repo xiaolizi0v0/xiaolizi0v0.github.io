@@ -129,15 +129,18 @@
         <div class="wrap roster-layout">
           <div class="roster-rail" id="fighter-rail" role="group" aria-label="角色列表"></div>
           <div class="fighter-copy" aria-live="polite">
-            <p id="fighter-role" class="kicker">技巧 · Star Mesh</p>
-            <h3 id="fighter-name">STARWEAVE</h3>
-            <p id="fighter-description">宽松的节拍窗口让星织能接住绷紧的球线，在多次搭线后把连段收进掌心。</p>
-            <dl class="fighter-spec"><div><dt>招牌终结技</dt><dd id="fighter-finisher">Star Orbit</dd></div><div><dt>套装倾向</dt><dd id="fighter-kits">机巧 · 以太</dd></div></dl>
+            <p id="fighter-role" class="fighter-role">技巧 · Star Mesh</p>
+            <a class="fighter-film-link" id="fighter-film" href="./assets/starweave-cg.mp4" data-film="starweave" aria-label="观看 Starweave 完整 CG《第八条线》">
+              <span class="watch-icon" aria-hidden="true"><span class="play-mark"></span></span>
+              <h3 id="fighter-name">STARWEAVE</h3>
+            </a>
+            <p id="fighter-description" class="fighter-description">宽松的节拍窗口让星织能接住绷紧的球线，在多次搭线后把连段收进掌心。</p>
             <div class="roster-actions">
-              <a class="watch-button" id="fighter-film" href="./assets/starweave-cg.mp4" data-film="starweave">
-                <span class="watch-icon"><span class="play-mark" aria-hidden="true"></span></span><span>观看完整 CG<small id="fighter-film-name">《第八条线》</small></span>
-              </a>
-              <button type="button" id="fighter-preview-toggle" class="quiet-action" hidden>重播片段</button>
+              <button type="button" id="fighter-preview-toggle" hidden>重播片段</button>
+              <details id="fighter-details">
+                <summary>招式与配装</summary>
+                <dl class="fighter-spec"><div><dt>招牌终结技</dt><dd id="fighter-finisher">Star Orbit</dd></div><div><dt>套装倾向</dt><dd id="fighter-kits">机巧 · 以太</dd></div></dl>
+              </details>
             </div>
           </div>
           <div class="roster-filmstrip">
