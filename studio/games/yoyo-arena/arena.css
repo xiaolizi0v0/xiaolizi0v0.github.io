@@ -35,9 +35,8 @@ summary { cursor:pointer }
 
 .topbar { position:sticky; top:0; z-index:8; background:#111620f3; border-bottom:1px solid var(--line); backdrop-filter:blur(16px) }
 .topbar-inner { min-height:var(--nav-height); padding-inline:clamp(1rem,3vw,3.5rem); display:flex; gap:1.3rem; align-items:center; justify-content:space-between }
-.brand { display:inline-flex; align-items:center; gap:.62rem; font:italic 800 clamp(1.15rem,1.7vw,1.52rem)/1 var(--display); letter-spacing:.045em; white-space:nowrap }
-.brand img { object-fit:contain; flex:none }
-.topbar .brand img { display:block; width:clamp(8.75rem,15vw,12rem); height:auto }
+.brand { display:inline-flex; align-items:center }
+.brand img { display:block; flex:none; width:clamp(8.75rem,15vw,12rem); height:auto }
 #navigation { display:flex; align-items:stretch; justify-content:center; gap:clamp(.72rem,2vw,2rem) }
 #navigation>a,.services-nav>summary { position:relative; min-height:var(--nav-height); display:flex; flex-direction:column; justify-content:center; gap:.18rem; color:#d1d9e5; font-size:.91rem; line-height:1.15; font-weight:700; white-space:nowrap }
 #navigation small { font-size:.62rem; color:#a4b4c9; letter-spacing:.1em; font-weight:500 }
@@ -609,7 +608,6 @@ summary{font-weight:700}
 .footer nav{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.6rem 1.25rem}
 .footer nav a,.footer nav button{padding:0;color:inherit;font-size:.9rem;background:none;border:0;white-space:nowrap}
 .footer nav a:hover,.footer nav button:hover{color:white}
-.footer .brand{color:#e1e8f4}
 
 dialog{padding:0;color:var(--text);border:1px solid #a5b7d27a;border-radius:.68rem;background:#1a2332;box-shadow:0 1rem 3rem #060910cf;max-height:90vh}
 dialog::backdrop{background:#080c17ba;backdrop-filter:blur(9px)}
@@ -685,8 +683,6 @@ dialog::backdrop{background:#080c17ba;backdrop-filter:blur(9px)}
   .wrap { width:calc(100% - 1.65rem) }
   .section { padding-block:2.9rem }
   .section-head { margin-bottom:1rem; gap:.65rem }
-  .brand { font-size:1.08rem; gap:.35rem }
-  .brand img { width:28px; height:28px }
   .topbar-inner { padding-inline:.7rem }
   .top-download,.menu-toggle { padding:.38rem .45rem; font-size:.78rem }
   .hero { min-height:calc(100svh - var(--nav-height)) }
