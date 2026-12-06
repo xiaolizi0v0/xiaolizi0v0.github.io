@@ -213,7 +213,10 @@ reduceMotion.addEventListener('change', event => {
   }
 });
 document.addEventListener('visibilitychange', syncBackground);
-all('dialog').forEach(dialog => dialog.addEventListener('close', syncBackground));
+all('dialog').forEach(dialog => dialog.addEventListener('close', () => {
+  syncBackground();
+  playFighterPreview();
+}));
 
 $('#share-home').addEventListener('click', async () => {
   const url = new URL('./', location.href).href;
@@ -245,9 +248,13 @@ const fighterList = $('#fighter-list');
 const fighterRail = $('#fighter-rail');
 const rosterStage = $('.roster-stage');
 const fighterPreview = $('#fighter-preview');
+const fighterLossless = $('#fighter-preview-lossless');
 const fighterPreviewToggle = $('#fighter-preview-toggle');
+const fighterPreviews = [fighterPreview, fighterLossless];
+const losslessFighterClips = 'https://github.com/xiaolizi0v0/xiaolizi0v0.github.io/releases/download/s0-roster-motion-4x/';
 let selectedFighter;
 let rosterVisible = false;
+let fighterMotionWanted = !reduceMotion.matches;
 
 fighterList.innerHTML = fighters.map(fighter =>
   '<button type="button" data-fighter="' + fighter.id + '"><img src="' + asset(fighter.id + '-thumb.webp') + '" alt="" width="320" height="180" loading="lazy"><span>' + fighter.name + '</span></button>'
@@ -257,24 +264,64 @@ fighterRail.innerHTML = fighters.map(fighter =>
 ).join('');
 const fighterThumbs = [...fighterList.children];
 
+function motionCanPlay() {
+  return fighterMotionWanted && selectedFighter && rosterVisible && !rosterStage.hidden &&
+    !document.hidden && !$('dialog[open]');
+}
+
 function pauseFighterPreview() {
-  fighterPreview.pause();
-  fighterPreview.classList.remove('is-playing');
-  fighterPreviewToggle.textContent = '重播片段';
+  for (const video of fighterPreviews) video.pause();
+  fighterPreviewToggle.textContent = '播放片段';
+}
+
+function startFighterVideo(video) {
+  if (!video.paused || video.error) return;
+  void video.play().catch(() => {});
+}
+
+function startLosslessPreview() {
+  if (!motionCanPlay() || fighterLossless.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA ||
+      !fighterLossless.paused || fighterLossless.error) return;
+  const time = fighterPreview.currentTime;
+  const ranges = fighterLossless.buffered;
+  for (let index = 0; index < ranges.length; index++) {
+    if (time >= ranges.start(index) && time < ranges.end(index)) {
+      fighterLossless.currentTime = time;
+      break;
+    }
+  }
+  startFighterVideo(fighterLossless);
 }
 
 function playFighterPreview() {
-  if (rosterStage.hidden || document.hidden || $('dialog[open]')) return;
-  const url = asset(selectedFighter.id + '-preview.mp4');
-  if (fighterPreview.getAttribute('src') !== url) fighterPreview.src = url;
-  else if (fighterPreview.readyState) fighterPreview.currentTime = 0;
-  void fighterPreview.play().catch(() => {});
+  if (!motionCanPlay()) return;
+  if (!fighterPreview.getAttribute('src')) {
+    fighterPreview.src = asset(selectedFighter.id + '-preview.mp4?v=poster-motion');
+  }
+  if (fighterLossless.paused) startFighterVideo(fighterPreview);
+  if (!navigator.connection?.saveData && !fighterLossless.getAttribute('src')) {
+    fighterLossless.preload = 'auto';
+    fighterLossless.src = losslessFighterClips + selectedFighter.id + '-preview-lossless.mp4';
+  }
+  startLosslessPreview();
+}
+
+function showOriginalPreview() {
+  fighterLossless.classList.remove('is-playing');
+  if (motionCanPlay()) startFighterVideo(fighterPreview);
 }
 
 function showFighter(id) {
   const fighter = fighters.find(item => item.id === id);
   if (!fighter) return;
   pauseFighterPreview();
+  for (const video of fighterPreviews) {
+    video.classList.remove('is-playing');
+    if (video.hasAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
+    }
+  }
   selectedFighter = fighter;
   const index = fighters.indexOf(fighter);
   const previous = (index + fighters.length - 1) % fighters.length;
@@ -298,7 +345,7 @@ function showFighter(id) {
   film.dataset.film = id;
   film.setAttribute('aria-label', '观看 ' + fighter.name + ' 完整 CG《' + fighter.film + '》');
   $('#fighter-details').open = false;
-  if (rosterVisible && !reduceMotion.matches) playFighterPreview();
+  playFighterPreview();
 }
 bindSwitch('#fighter-list', 'fighter', showFighter);
 bindSwitch('#fighter-rail', 'fighter', showFighter);
@@ -309,23 +356,40 @@ all('[data-fighter-step]').forEach(button => button.addEventListener('click', ()
 }));
 fighterPreviewToggle.hidden = false;
 fighterPreviewToggle.onclick = () => {
-  if (fighterPreview.paused) playFighterPreview();
+  fighterMotionWanted = !fighterMotionWanted;
+  if (fighterMotionWanted) playFighterPreview();
   else pauseFighterPreview();
 };
 fighterPreview.addEventListener('playing', () => {
   fighterPreview.classList.add('is-playing');
   fighterPreviewToggle.textContent = '暂停片段';
 });
-for (const event of ['ended', 'error']) fighterPreview.addEventListener(event, pauseFighterPreview);
+fighterPreview.addEventListener('error', () => {
+  fighterPreview.classList.remove('is-playing');
+  if (fighterLossless.paused) fighterPreviewToggle.textContent = '播放片段';
+});
+fighterLossless.addEventListener('canplaythrough', startLosslessPreview);
+fighterLossless.addEventListener('playing', () => {
+  fighterLossless.classList.add('is-playing');
+  fighterPreview.pause();
+  fighterPreviewToggle.textContent = '暂停片段';
+});
+fighterLossless.addEventListener('waiting', showOriginalPreview);
+fighterLossless.addEventListener('error', showOriginalPreview);
 new IntersectionObserver(([entry]) => {
-  const visible = entry.intersectionRatio >= .45;
-  if (visible === rosterVisible) return;
-  rosterVisible = visible;
-  if (rosterVisible && !reduceMotion.matches) playFighterPreview();
+  rosterVisible = entry.intersectionRatio >= .45;
+  if (rosterVisible) playFighterPreview();
   else pauseFighterPreview();
 }, { threshold: .45 }).observe(rosterStage);
-reduceMotion.addEventListener('change', event => { if (event.matches) pauseFighterPreview(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauseFighterPreview(); });
+reduceMotion.addEventListener('change', event => {
+  fighterMotionWanted = !event.matches;
+  if (fighterMotionWanted) playFighterPreview();
+  else pauseFighterPreview();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseFighterPreview();
+  else playFighterPreview();
+});
 showFighter('starweave');
 $('#part-grid').innerHTML = parts.map(part =>
   '<article><img src="' + asset(part.image) + '" width="128" height="128" alt="" loading="lazy"><h3>' + part.title + '</h3><p>' + part.copy + '</p></article>'

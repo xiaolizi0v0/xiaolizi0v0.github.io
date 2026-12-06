@@ -124,7 +124,8 @@
       </div>
       <div class="roster-stage" id="heroes-panel">
         <img class="roster-poster" id="fighter-image" src="./assets/starweave-poster.webp" alt="Starweave 角色海报" width="1672" height="941" loading="lazy">
-        <video class="roster-preview" id="fighter-preview" muted playsinline preload="none" aria-hidden="true"></video>
+        <video class="roster-preview" id="fighter-preview" muted playsinline loop preload="none" aria-hidden="true"></video>
+        <video class="roster-preview" id="fighter-preview-lossless" muted playsinline loop preload="none" aria-hidden="true"></video>
         <div class="roster-shade"></div>
         <div class="wrap roster-layout">
           <div class="roster-rail" id="fighter-rail" role="group" aria-label="角色列表"></div>
@@ -136,7 +137,7 @@
             </a>
             <p id="fighter-description" class="fighter-description">宽松的节拍窗口让星织能接住绷紧的球线，在多次搭线后把连段收进掌心。</p>
             <div class="roster-actions">
-              <button type="button" id="fighter-preview-toggle" hidden>重播片段</button>
+              <button type="button" id="fighter-preview-toggle" hidden>播放片段</button>
               <details id="fighter-details">
                 <summary>招式与配装</summary>
                 <dl class="fighter-spec"><div><dt>招牌终结技</dt><dd id="fighter-finisher">Star Orbit</dd></div><div><dt>套装倾向</dt><dd id="fighter-kits">机巧 · 以太</dd></div></dl>
