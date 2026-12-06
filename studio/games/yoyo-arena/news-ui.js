@@ -1,4 +1,8 @@
-import { news } from './content.js';
+const feed = await fetch(new URL('./news/feed.json', import.meta.url))
+  .then(response => response.ok ? response.json() : null)
+  .catch(() => null);
+
+export const news = feed?.schema === 1 && Array.isArray(feed.items) ? feed.items : [];
 
 export const categories = {
   featured: '赛季精选',

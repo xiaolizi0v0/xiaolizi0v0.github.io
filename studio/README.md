@@ -23,9 +23,9 @@ python studio/build.py
 
 生成 `index.html` 和作品目录中由模板管理的 `games/*/index.html`。样式与交互位于 `assets/site.css`、`assets/site.js`。静态 HTML 中直接写入跳转链接，停用 JavaScript 时仍可导航和前往 TapTap；JavaScript 增强类型筛选、手机菜单、截图灯箱和键盘操作。视频在访客触发播放后加载。
 
-YOYO ARENA 在 `games/yoyo-arena/` 独立维护，`content.js` 保存资讯、角色、场景和课程，`distribution.json` 保存公开发行链接。`launcherUrl`、`accountUrl` 和 `storeUrl` 使用发布方提供的公开 HTTPS 地址。游戏仓库目前为私有且未发布公开安装包，因此下载中心展示测试安装指引。账号与充值页连接到产品侧授权地址后才提供外部跳转。
+YOYO ARENA 在 `games/yoyo-arena/` 独立维护，`content.js` 保存角色、场景和课程，`distribution.json` 保存公开发行链接。`launcherUrl`、`accountUrl` 和 `storeUrl` 使用发布方提供的公开 HTTPS 地址。游戏仓库目前为私有且未发布公开安装包，因此下载中心展示测试安装指引。账号与充值页连接到产品侧授权地址后才提供外部跳转。
 
-YOYO ARENA 的大厅、场景、立绘、部件和影片使用游戏项目素材。功能布局参考《无限暖暖》官网的首屏、分类资讯、场景切换及图鉴。首屏背景沿用游戏内 50 秒的《First Spin》，六部角色短片提供网页压缩版。赛季预览主视觉 `assets/first-spin-key-art.webp` 由内置 ImageGen 生成。资讯列表与可分享详情位于 `news/`，内容设定沿用 `content.js`。
+YOYO ARENA 的大厅、场景、立绘、部件和影片使用游戏项目素材。功能布局参考《无限暖暖》官网的首屏、分类资讯、场景切换及图鉴。首屏背景沿用游戏内 50 秒的《First Spin》，六部角色短片提供网页压缩版。赛季预览主视觉 `assets/first-spin-key-art.webp` 由内置 ImageGen 生成。资讯列表与可分享详情位于 `news/`。官网和启动器共同读取 `games/yoyo-arena/news/feed.json`。发布时在 `items` 首部加入新条目，使用唯一的 URL 短名 `id` 和 `YYYY-MM-DD` 格式的 `published` 日期。`kind` 可用 `news`、`announcement` 或 `event`。`pinned: true` 会将该条资讯放到启动器列表前面。
 
 ## TapREP 官网品牌挂件
 

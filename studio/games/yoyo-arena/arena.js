@@ -1,5 +1,5 @@
-import { fighters, lessons, news, parts, world } from './content.js';
-import { makeNewsCard, newsInCategory } from './news-ui.js';
+import { fighters, lessons, parts, world } from './content.js';
+import { makeNewsCard, news, newsInCategory } from './news-ui.js';
 
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];

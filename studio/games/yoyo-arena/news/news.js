@@ -1,5 +1,4 @@
-import { news } from '../content.js';
-import { categories, makeNewsCard, newsInCategory } from '../news-ui.js';
+import { categories, makeNewsCard, news, newsInCategory } from '../news-ui.js';
 
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);

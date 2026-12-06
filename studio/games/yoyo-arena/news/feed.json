@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "first-spin",
+      "kind": "news",
+      "label": "新闻",
+      "title": "S0 初旋 · 旧馆公开赛",
+      "image": "first-spin-key-art.webp",
+      "featured": true,
+      "summary": "六张号码牌，一场新的公开赛。",
+      "action": [
+        "探索赛季故事",
+        "#world"
+      ],
+      "paragraphs": [
+        "一场课后的练习逐渐排成了队。旧体育馆将试办第一次公开赛，Bulwark 把六张号码牌钉在侧门边，其中一张留给从未进过馆的人。",
+        "首个赛季围绕试赛前后的六名选手展开。登录 CG 以擂台、球线和灯光串起这个开场，角色短片则从不同视角补全各自的经历。"
+      ],
+      "published": "2026-12-06"
+    },
+    {
+      "id": "launcher-install",
+      "kind": "announcement",
+      "label": "公告",
+      "title": "Windows 启动器与安装说明",
+      "image": "workshop.webp",
+      "cover": "news-launcher.webp",
+      "featured": true,
+      "summary": "从启动器安装签名游戏包，再进入竞技场。",
+      "action": [
+        "前往下载中心",
+        "#download"
+      ],
+      "paragraphs": [
+        "Windows 版使用独立启动器。选择服务器后，由启动器下载并校验游戏安装包。更新通过启动器和客户端各自的更新界面应用。",
+        "公开安装包发布状态以下载中心为准。已获测试邀请的玩家可以使用邀请附带的安装程序和服务器地址。"
+      ],
+      "published": "2026-12-06",
+      "pinned": true
+    },
+    {
+      "id": "duel-format",
+      "kind": "news",
+      "label": "新闻",
+      "title": "六人配对赛与回合观战",
+      "image": "arena.webp",
+      "summary": "打完自己的这一轮，转到另一座还在交手的球台。",
+      "action": [
+        "查看对局规则",
+        "?guide=matches#guide"
+      ],
+      "paragraphs": [
+        "每轮剩余选手两两配对。自己的对局结束后可以继续观战，直到本轮各场都完成。",
+        "根据后续补给选择与已有配装调整打法。可以独自参加人机赛，也可使用房间码与好友同场。"
+      ],
+      "published": "2026-12-06"
+    },
+    {
+      "id": "training-route",
+      "kind": "event",
+      "label": "活动",
+      "title": "初旋训练路线 · 从第一抛到组装两件套",
+      "image": "waiting.webp",
+      "cover": "news-training.webp",
+      "featured": true,
+      "summary": "按课练习抛球、搭线、连招和终结技。",
+      "action": [
+        "查看训练课程",
+        "?guide=training#guide"
+      ],
+      "paragraphs": [
+        "训练包含八节课程。先练出手方向、搭线和三段连招，再进入意图反制、终结技和改装。每节课都可以回到训练菜单重复学习。",
+        "学完后可以进入独立人机赛，把收球节拍和补给选择练到同一场完整比赛里。"
+      ],
+      "published": "2026-12-06"
+    },
+    {
+      "id": "character-films",
+      "kind": "news",
+      "label": "新闻",
+      "title": "六部角色短片开放观看",
+      "image": "starweave-cg.webp",
+      "cover": "stage.webp",
+      "character": "starweave.webp",
+      "featured": true,
+      "summary": "同一场试赛，从六位选手的视角看。",
+      "action": [
+        "查看角色短片",
+        "#media"
+      ],
+      "paragraphs": [
+        "从星织在天台的《第八条线》到 Bulwark 的《六张牌》，六位角色各自带着打法和故事回到公开赛。",
+        "在角色图鉴选择任一角色即可播放对应短片。媒体中心同时提供完整的 50 秒登录 CG 与场景美术。"
+      ],
+      "published": "2026-12-06"
+    }
+  ]
+}
