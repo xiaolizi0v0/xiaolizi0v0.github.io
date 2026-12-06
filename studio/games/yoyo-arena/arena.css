@@ -9,6 +9,7 @@
   --cool: #aebed2;
   --silver: #e1e8f2;
   --line: #aab8cc38;
+  --arena-bottom-fade:linear-gradient(0deg,#fff 0%,#f8fbff 4%,#eff5fdf0 9%,#e3edf9be 15%,#d4e2f34d 24%,transparent 37%);
   --width: 84rem;
   --nav-height: 4.4rem;
   --display: "Barlow Display","Microsoft YaHei UI",sans-serif;
@@ -260,14 +261,14 @@ summary { cursor:pointer }
 .world-tag { font-size:.82rem; color:#d2e2f6 }
 .world-copy>p:not(.kicker) { color:#dee5ef; line-height:1.75 }
 .world-copy .text-link { margin-top:.9rem }
-.world-route { --route-white-limit:27%; position:relative; isolation:isolate }
+.world-route { position:relative; isolation:isolate }
 .world-route::before {
   position:absolute;
   z-index:-1;
   inset:0;
   content:"";
   pointer-events:none;
-  background:linear-gradient(0deg,#fff 0%,#f9fbff var(--route-white-limit),#e5edf8b0 39%,#dae6f438 49%,#dae6f400 58%);
+  background:var(--arena-bottom-fade);
 }
 .world-tabs {
   --route-padding: .8rem;
@@ -345,7 +346,7 @@ summary { cursor:pointer }
 #parts-panel { padding-bottom:2rem }
 .roster-stage {
   --fighter-accent:#c9baff;
-  --roster-fade:linear-gradient(0deg,#fff 0%,#f8fbff 4%,#eff5fdf0 9%,#e3edf9be 15%,#d4e2f34d 24%,transparent 37%);
+  --roster-fade:var(--arena-bottom-fade);
   isolation:isolate;
   position:relative;
   min-height:calc(100svh - var(--nav-height));
@@ -728,7 +729,6 @@ dialog::backdrop{background:#080c17ba;backdrop-filter:blur(9px)}
   .world-section::before { background:linear-gradient(0deg,#0b111df7,#0b111d90 42%,transparent 75%) }
   .world-copy { padding-block:1.2rem; max-width:100% }
   .world-copy h2 { margin-bottom:.75rem }
-  .world-route { --route-white-limit:24% }
   .world-tabs { --route-padding:.58rem; --route-caption-height:1.95rem; --route-gap:.32rem }
   .part-grid article { padding:.65rem }
   .part-grid img { height:6.5rem }
