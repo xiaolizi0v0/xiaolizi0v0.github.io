@@ -6,7 +6,7 @@ export const world = [
 ];
 
 export const fighters = [
-  { id: 'emberfang', name: 'Emberfang', role: '强攻', yoyo: 'Crimson Edge', finisher: 'Crimson Sunpiercer', kits: '疾风 · 锋刃', color: '#f59876', film: '第三场以后', description: '用强攻逼对手交出节奏。把握出手窗口，在对方还来不及重整时打进下一段。' },
+  { id: 'emberfang', name: 'Emberfang', role: '强攻', yoyo: 'Crimson Edge', finisher: 'Crimson Sunpiercer', kits: '疾风 · 锋刃', color: '#f59876', film: '第三场以后', filmRevision: 'after-the-third-r2', description: '用强攻逼对手交出节奏。把握出手窗口，在对方还来不及重整时打进下一段。' },
   { id: 'bulwark', name: 'Bulwark', role: '防守', yoyo: 'Mountain Guard', finisher: 'Mountain Rampart', kits: '磐石 · 回簧', color: '#e6ba82', film: '六张牌', description: '先稳住旋转，等对手的攻势落空，再把留在手里的空间变成反击。' },
   { id: 'tangle', name: 'Tangle', role: '干扰', yoyo: 'Coiling Thread', finisher: 'Thousand Coils', kits: '以太 · 回簧', color: '#e0a3da', film: '第一拍往左', description: '擅长捕捉重复的线路，用干扰打断对手的连续动作，再改变下一拍的方向。' },
   { id: 'starweave', name: 'Starweave', role: '技巧', yoyo: 'Star Mesh', finisher: 'Star Orbit', kits: '机巧 · 以太', color: '#b9a9fb', film: '第八条线', description: '有更宽的节拍窗口。在不同的搭线点之间保持稳定，最后用一次准确的回收完成连段。' },
