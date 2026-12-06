@@ -1,9 +1,11 @@
-import { fighters, lessons, parts, world } from './content.js';
+import { fighters, lessons, parts, world } from './content.js?v=s0-gale-side-door';
 import { makeNewsCard, news, newsInCategory } from './news-ui.js';
 
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const asset = name => './assets/' + name;
+const fighterFilmAsset = (fighter, extension) =>
+  fighter.id + '-cg.' + extension + (fighter.filmRevision ? '?v=' + fighter.filmRevision : '');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 document.documentElement.classList.add('interactive');
 
@@ -325,7 +327,7 @@ function showFighter(id) {
   $('#fighter-finisher').textContent = fighter.finisher;
   $('#fighter-kits').textContent = fighter.kits;
   const film = $('#fighter-film');
-  film.href = asset(id + '-cg.mp4');
+  film.href = asset(fighterFilmAsset(fighter, 'mp4'));
   film.dataset.film = id;
   film.setAttribute('aria-label', '观看 ' + fighter.name + ' 完整 CG《' + fighter.film + '》');
   $('#fighter-details').open = false;
@@ -409,7 +411,7 @@ $('#guide-search').addEventListener('input', event => {
 
 const films = [
   { id: 'login', title: 'S0 初旋 · 登录 CG', image: 'cinematic.webp', video: 'first-spin.mp4', caption: '50 秒 · 原创主题曲 First Spin' },
-  ...fighters.map(fighter => ({ id: fighter.id, title: '《' + fighter.film + '》', image: fighter.id + '-cg.webp', video: fighter.id + '-cg.mp4', caption: fighter.name + ' · 角色短片' }))
+  ...fighters.map(fighter => ({ id: fighter.id, title: '《' + fighter.film + '》', image: fighterFilmAsset(fighter, 'webp'), video: fighterFilmAsset(fighter, 'mp4'), caption: fighter.name + ' · 角色短片' }))
 ];
 const pictures = world.map(place => ({ title: place.name, image: place.image })).concat([{ title: '初旋主视觉', image: 'first-spin-key-art.webp' }, { title: '赛季大厅', image: 'lobby.webp' }]);
 $('#films-panel').innerHTML = films.map(film =>
