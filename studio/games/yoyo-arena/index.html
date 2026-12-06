@@ -114,24 +114,40 @@
       <div class="wrap world-tabs" id="world-tabs" role="group" aria-label="探索赛季场景"></div>
     </section>
 
-    <section id="collection" class="wrap section" aria-labelledby="collection-heading">
-      <div class="section-head"><div><p class="kicker">ROSTER &amp; WORKSHOP</p><h2 id="collection-heading">竞技图鉴</h2></div>
-        <div class="pills view-switch" role="group" aria-label="图鉴类别"><button type="button" data-collection="heroes" aria-pressed="true" aria-controls="heroes-panel">角色</button><button type="button" data-collection="parts" aria-pressed="false" aria-controls="parts-panel">改装部件</button></div>
+    <section id="collection" class="collection-section" aria-labelledby="collection-heading">
+      <div class="wrap roster-header">
+        <h2 id="collection-heading">竞技图鉴</h2>
+        <div class="pills view-switch" role="group" aria-label="图鉴类别">
+          <button type="button" data-collection="heroes" aria-pressed="true" aria-controls="heroes-panel">角色</button>
+          <button type="button" data-collection="parts" aria-pressed="false" aria-controls="parts-panel">改装部件</button>
+        </div>
       </div>
-      <div id="heroes-panel">
-        <div class="hero-showcase">
-          <div class="showcase-art"><img id="fighter-image" src="./assets/starweave.webp" width="420" height="510" alt="Starweave 角色立绘" loading="lazy"></div>
+      <div class="roster-stage" id="heroes-panel">
+        <img class="roster-poster" id="fighter-image" src="./assets/starweave-poster.webp" alt="Starweave 角色海报" width="1672" height="941" loading="lazy">
+        <video class="roster-preview" id="fighter-preview" muted playsinline preload="none" aria-hidden="true"></video>
+        <div class="roster-shade"></div>
+        <div class="wrap roster-layout">
+          <div class="roster-rail" id="fighter-rail" role="group" aria-label="角色列表"></div>
           <div class="fighter-copy" aria-live="polite">
             <p id="fighter-role" class="kicker">技巧 · Star Mesh</p>
             <h3 id="fighter-name">STARWEAVE</h3>
             <p id="fighter-description">宽松的节拍窗口让星织能接住绷紧的球线，在多次搭线后把连段收进掌心。</p>
             <dl class="fighter-spec"><div><dt>招牌终结技</dt><dd id="fighter-finisher">Star Orbit</dd></div><div><dt>套装倾向</dt><dd id="fighter-kits">机巧 · 以太</dd></div></dl>
-            <a class="button secondary compact" id="fighter-film" href="./assets/starweave-cg.mp4" data-film="starweave"><span class="play-mark" aria-hidden="true"></span>观看角色 CG</a>
+            <div class="roster-actions">
+              <a class="watch-button" id="fighter-film" href="./assets/starweave-cg.mp4" data-film="starweave">
+                <span class="watch-icon"><span class="play-mark" aria-hidden="true"></span></span><span>观看完整 CG<small id="fighter-film-name">《第八条线》</small></span>
+              </a>
+              <button type="button" id="fighter-preview-toggle" class="quiet-action" hidden>重播片段</button>
+            </div>
+          </div>
+          <div class="roster-filmstrip">
+            <button type="button" data-fighter-step="-1" aria-label="上一名角色">‹</button>
+            <div class="fighter-list" id="fighter-list" role="group" aria-label="角色海报"></div>
+            <button type="button" data-fighter-step="1" aria-label="下一名角色">›</button>
           </div>
         </div>
-        <div class="fighter-list" id="fighter-list" role="group" aria-label="选择角色"></div>
       </div>
-      <div id="parts-panel" hidden><div id="part-grid" class="part-grid"></div><p class="section-note">竞技配装按当局发放。两件或四件同系列部件可激活套装效果。</p></div>
+      <div id="parts-panel" class="wrap" hidden><div id="part-grid" class="part-grid"></div><p class="section-note">竞技配装按当局发放。两件或四件同系列部件可激活套装效果。</p></div>
     </section>
 
     <section id="features" class="feature-section" aria-labelledby="features-heading">

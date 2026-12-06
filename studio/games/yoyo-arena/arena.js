@@ -39,6 +39,7 @@ function bindSwitch(selector, attr, onChange) {
 function togglePanels(group, attr, values, suffix) {
   bindSwitch(group, attr, selected => {
     for (const value of values) $('#' + value + suffix).hidden = value !== selected;
+    if (attr === 'collection' && selected === 'parts') pauseFighterPreview();
   });
 }
 togglePanels('.view-switch:has([data-collection])', 'collection', ['heroes', 'parts'], '-panel');
@@ -241,15 +242,52 @@ bindSwitch('#world-tabs', 'world', value => {
 });
 
 const fighterList = $('#fighter-list');
-fighterList.innerHTML = fighters.map(fighter => 
-  '<button type="button" data-fighter="' + fighter.id + '" aria-pressed="' + (fighter.id === 'starweave') + '"><img src="' + asset(fighter.id + '_avatar.webp') + '" alt="" width="58" height="58" loading="lazy"><span>' + fighter.name + '</span></button>'
+const fighterRail = $('#fighter-rail');
+const rosterStage = $('.roster-stage');
+const fighterPreview = $('#fighter-preview');
+const fighterPreviewToggle = $('#fighter-preview-toggle');
+let selectedFighter;
+let rosterVisible = false;
+
+fighterList.innerHTML = fighters.map(fighter =>
+  '<button type="button" data-fighter="' + fighter.id + '"><img src="' + asset(fighter.id + '-thumb.webp') + '" alt="" width="320" height="180" loading="lazy"><span>' + fighter.name + '</span></button>'
 ).join('');
+fighterRail.innerHTML = fighters.map(fighter =>
+  '<button type="button" data-fighter="' + fighter.id + '"><span>' + fighter.name + '</span><small>' + fighter.role + '</small></button>'
+).join('');
+
+function pauseFighterPreview() {
+  fighterPreview.pause();
+  fighterPreview.classList.remove('is-playing');
+  fighterPreviewToggle.textContent = '重播片段';
+}
+
+function playFighterPreview() {
+  if (rosterStage.hidden || document.hidden || $('dialog[open]')) return;
+  const url = asset(selectedFighter.id + '-preview.mp4');
+  if (fighterPreview.getAttribute('src') !== url) fighterPreview.src = url;
+  else if (fighterPreview.readyState) fighterPreview.currentTime = 0;
+  void fighterPreview.play().catch(() => {});
+}
+
+function centerFighterThumbnail() {
+  if (fighterList.scrollWidth <= fighterList.clientWidth) return;
+  const button = fighterList.querySelector('[aria-pressed="true"]');
+  if (button) fighterList.scrollLeft = button.offsetLeft - (fighterList.clientWidth - button.offsetWidth) / 2;
+}
+
 function showFighter(id) {
   const fighter = fighters.find(item => item.id === id);
+  if (!fighter) return;
+  pauseFighterPreview();
+  selectedFighter = fighter;
+  choose(fighterList, 'fighter', id);
+  choose(fighterRail, 'fighter', id);
+  centerFighterThumbnail();
   const image = $('#fighter-image');
-  image.src = asset(id + '.webp');
-  image.alt = fighter.name + ' 角色立绘';
-  $('.hero-showcase').style.setProperty('--fighter-accent', fighter.color);
+  image.src = asset(id + '-poster.webp');
+  image.alt = fighter.name + ' 角色海报';
+  rosterStage.style.setProperty('--fighter-accent', fighter.color);
   $('#fighter-role').textContent = fighter.role + ' · ' + fighter.yoyo;
   $('#fighter-name').textContent = fighter.name.toUpperCase();
   $('#fighter-description').textContent = fighter.description;
@@ -257,9 +295,38 @@ function showFighter(id) {
   $('#fighter-kits').textContent = fighter.kits;
   $('#fighter-film').href = asset(id + '-cg.mp4');
   $('#fighter-film').dataset.film = id;
+  $('#fighter-film-name').textContent = '《' + fighter.film + '》';
+  if (rosterVisible && !reduceMotion.matches) playFighterPreview();
 }
 bindSwitch('#fighter-list', 'fighter', showFighter);
+bindSwitch('#fighter-rail', 'fighter', showFighter);
+all('[data-fighter-step]').forEach(button => button.addEventListener('click', () => {
+  const step = Number(button.dataset.fighterStep);
+  const index = (fighters.indexOf(selectedFighter) + fighters.length + step) % fighters.length;
+  showFighter(fighters[index].id);
+}));
+fighterPreviewToggle.hidden = false;
+fighterPreviewToggle.onclick = () => {
+  if (fighterPreview.paused) playFighterPreview();
+  else pauseFighterPreview();
+};
+fighterPreview.addEventListener('playing', () => {
+  fighterPreview.classList.add('is-playing');
+  fighterPreviewToggle.textContent = '暂停片段';
+});
+for (const event of ['ended', 'error']) fighterPreview.addEventListener(event, pauseFighterPreview);
+new IntersectionObserver(([entry]) => {
+  const visible = entry.intersectionRatio >= .45;
+  if (visible === rosterVisible) return;
+  rosterVisible = visible;
+  if (rosterVisible) centerFighterThumbnail();
+  if (rosterVisible && !reduceMotion.matches) playFighterPreview();
+  else pauseFighterPreview();
+}, { threshold: .45 }).observe(rosterStage);
+reduceMotion.addEventListener('change', event => { if (event.matches) pauseFighterPreview(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseFighterPreview(); });
 showFighter('starweave');
+addEventListener('resize', centerFighterThumbnail);
 $('#part-grid').innerHTML = parts.map(part =>
   '<article><img src="' + asset(part.image) + '" width="128" height="128" alt="" loading="lazy"><h3>' + part.title + '</h3><p>' + part.copy + '</p></article>'
 ).join('');
@@ -361,6 +428,7 @@ function viewPicture(index) {
   mediaImage.hidden = gallery.hidden = false;
   video.hidden = true;
   if (!media.open) media.showModal();
+  pauseFighterPreview();
   syncBackground();
 }
 function watch(id) {
@@ -378,6 +446,7 @@ function watch(id) {
   video.hidden = false;
   mediaImage.hidden = gallery.hidden = true;
   media.showModal();
+  pauseFighterPreview();
   syncBackground();
   if (!reduceMotion.matches) void video.play().catch(() => {});
 }
@@ -409,6 +478,7 @@ document.addEventListener('click', event => {
   if (item.hasAttribute('data-close')) item.closest('dialog').close();
   else if (item.dataset.dialog) {
     $('#' + item.dataset.dialog + '-dialog').showModal();
+    pauseFighterPreview();
     syncBackground();
   }
   else if (item.dataset.film) watch(item.dataset.film);
