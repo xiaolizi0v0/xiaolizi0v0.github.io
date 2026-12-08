@@ -8,19 +8,20 @@
 
 ```powershell
 cd tools\tv-remote\installer
-.\box-install.ps1 -BoxIp 192.168.1.60 -WithScreenStream
+.\box-install.ps1 -BoxIp 192.168.1.60
 ```
 
 做三件事：
 
 1. 按 SDK 选 `TVRemoteIME 2.5.0`（6SE 是 SDK 29），装好并设为默认输入法；
-2. 可选装 `ScreenStream 3.10.6`，用来在盒子里出画面；
+2. 不强制装 ScreenStream；画面默认用 box-agent 的 `screencap` 省电快照；
 3. 打开悬浮窗、保持唤醒，方便远程控制。
 
 装完在电视上：
 
-- 打开 ScreenStream → 允许录屏 → 端口 **8080** → 关掉“仅 WiFi”（插网线必须关）；
-- 分辨率 720p、5fps 足够；不看了点停止。
+- 打开小盒精灵，确认已经设为默认输入法；否则 `9978` 不监听；
+- 要更高帧率再装 ScreenStream，端口 **8080**，注意它可能和投屏接收器抢端口；
+- 省电快照 3 秒一张，不需要录屏授权。
 
 ## 盒内 Tailscale + HTTPS
 
@@ -52,7 +53,7 @@ https://aurora-6se.<你的 tailnet>.ts.net/
 | 参数 | 说明 |
 |---|---|
 | `-BoxIp` | 盒子局域网 IP；不填就走 USB adb |
-| `-WithScreenStream` | 装 ScreenStream（6SE 推荐） |
+| `-WithScreenStream` | 可选装 ScreenStream（省电快照不需要） |
 | `-WithTailscaleApp` | 装官方 Tailscale App（只入 tailnet，不提供 HTTPS；一般不用） |
 | `-DryRun` | 只打印命令，不执行 |
 | `-NoIme` | 不设置默认输入法 |

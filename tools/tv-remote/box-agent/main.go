@@ -1,18 +1,24 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"embed"
 	"flag"
 	"fmt"
+	"image"
+	"image/jpeg"
+	"image/png"
 	"io/fs"
 	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"os/exec"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	"tailscale.com/tsnet"
@@ -31,6 +37,12 @@ var (
 	screenAddr = flag.String("screen", "http://127.0.0.1:8080", "ScreenStream base URL")
 )
 
+var (
+	screenMu     sync.Mutex
+	lastScreen   []byte
+	lastScreenAt time.Time
+)
+
 func main() {
 	flag.Parse()
 	log.SetFlags(log.LstdFlags | log.Lmicroseconds)
@@ -42,6 +54,7 @@ func main() {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		fmt.Fprint(w, `{"ok":true,"gateway":"tv-remote-gateway","box":"Tencent Aurora 6SE","tailscale":true,"https":true}`)
 	})
+	mux.HandleFunc("/api/screen/stream.jpeg", handleScreenJPEG)
 	mux.Handle("/api/tv/", newProxy(*tvAddr, "/api/tv"))
 	mux.Handle("/api/screen/", newProxy(*screenAddr, "/api/screen"))
 	mux.HandleFunc("/", serveIndex)
@@ -91,6 +104,71 @@ func main() {
 	}
 	log.Printf("serving HTTPS on %s", *listen)
 	log.Fatal(http.Serve(ln, handler))
+}
+
+func handleScreenJPEG(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	screenMu.Lock()
+	defer screenMu.Unlock()
+
+	// Multiple family members may open the page at the same time. A 700ms
+	// cache avoids running screencap more than once per frame and keeps the
+	// 1GB box from being overloaded.
+	if len(lastScreen) > 0 && time.Since(lastScreenAt) < 700*time.Millisecond {
+		writeJPEG(w, lastScreen)
+		return
+	}
+
+	out, err := exec.Command("/system/bin/screencap", "-p").Output()
+	if err != nil {
+		log.Printf("screencap: %v", err)
+		http.Error(w, "screen capture failed", http.StatusBadGateway)
+		return
+	}
+	src, err := png.Decode(bytes.NewReader(out))
+	if err != nil {
+		log.Printf("screencap png: %v", err)
+		http.Error(w, "screen decode failed", http.StatusBadGateway)
+		return
+	}
+
+	const targetWidth = 1280
+	b := src.Bounds()
+	dst := src
+	if b.Dx() > targetWidth {
+		h := b.Dy() * targetWidth / b.Dx()
+		small := image.NewRGBA(image.Rect(0, 0, targetWidth, h))
+		for y := 0; y < h; y++ {
+			sy := b.Min.Y + y*b.Dy()/h
+			for x := 0; x < targetWidth; x++ {
+				sx := b.Min.X + x*b.Dx()/targetWidth
+				small.Set(x, y, src.At(sx, sy))
+			}
+		}
+		dst = small
+	}
+
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, dst, &jpeg.Options{Quality: 72}); err != nil {
+		log.Printf("jpeg encode: %v", err)
+		http.Error(w, "screen encode failed", http.StatusInternalServerError)
+		return
+	}
+	lastScreen = buf.Bytes()
+	lastScreenAt = time.Now()
+	writeJPEG(w, lastScreen)
+}
+
+func writeJPEG(w http.ResponseWriter, data []byte) {
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	w.Header().Set("Content-Length", fmt.Sprint(len(data)))
+	w.Write(data)
 }
 
 func cors(next http.Handler) http.Handler {

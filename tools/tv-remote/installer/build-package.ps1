@@ -57,6 +57,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $root "box-agent\go.mod") -Destination $stageAgent -Force
     Copy-Item -LiteralPath (Join-Path $root "box-agent\go.sum") -Destination $stageAgent -Force
     Copy-Item -LiteralPath (Join-Path $root "box-agent\build-box-agent.ps1") -Destination $stageAgent -Force
+    Copy-Item -LiteralPath (Join-Path $root "box-agent\third_party") -Destination $stageAgent -Recurse -Force
     $stageBin = Join-Path $stageAgent "bin"
     New-Item -ItemType Directory -Path $stageBin -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $root "box-agent\bin\tv-box-agent-arm64") -Destination $stageBin -Force

@@ -1283,7 +1283,7 @@ body::before{display:none}
       <div class="screen-empty" id="screenEmpty">
         <div class="tv-illus" aria-hidden="true"></div>
         <h2 id="screenEmptyTitle">点一下，看看家里电视</h2>
-        <p id="screenEmptyText">默认用省电快照，1.5 秒一张；需要流畅画面可切到“流畅”。</p>
+        <p id="screenEmptyText">默认用省电快照，3 秒一张；需要更流畅可切到“流畅”。</p>
         <button class="btn primary big" id="btnConnectScreen" type="button">连接画面</button>
       </div>
       <div class="screen-loading hidden" id="screenLoading">
@@ -1406,9 +1406,9 @@ body::before{display:none}
   </div>
 
   <div class="field">
-    <label for="inpScreen">画面服务（ScreenStream / ADB 桥）</label>
+    <label for="inpScreen">画面服务（盒子快照 / ScreenStream / ADB 桥）</label>
     <input id="inpScreen" type="url" inputmode="url" placeholder="http://192.168.1.50:8088" autocomplete="off" spellcheck="false">
-    <small>Android 5.0+ 填盒子的 8080（ScreenStream）；Android 4.4 填电脑上的 ADB 桥 8088。会自动补 /stream.mjpeg，省电模式改用 /stream.jpeg。</small>
+    <small>6SE 直接用 box-agent 自带省电快照（/api/screen/stream.jpeg），不用装录屏软件；Android 5.0+ 也可填 8080（ScreenStream），4.4 填电脑上的 ADB 桥 8088。</small>
   </div>
 
   <div class="field">
@@ -1450,7 +1450,8 @@ body::before{display:none}
         <option value="1">1 秒</option>
         <option value="1.5">1.5 秒</option>
         <option value="2">2 秒</option>
-        <option value="3">3 秒</option>
+        <option value="3">3 秒（推荐）</option>
+        <option value="5">5 秒（最省电）</option>
       </select>
     </div>
   </div>
@@ -1618,10 +1619,11 @@ body::before{display:none}
       </ul>
       <p><strong>如果是 Android 5.0+：</strong></p>
       <ul>
-        <li>装 <a href="apk/TVRemoteIME-2.5.0-Android5+.apk" download>小盒精灵 2.5.0</a> + <a href="apk/ScreenStream-3.10.6-Android5+.apk" download>ScreenStream 3.10.6</a>。</li>
-        <li>ScreenStream 允许录屏后点开始；盒子插网线时，要在设置里关掉“仅 WiFi”，否则不会启动。</li>
+        <li>装 <a href="apk/TVRemoteIME-2.5.0-Android5+.apk" download>小盒精灵 2.5.0</a>，负责按键和打字。</li>
+        <li>画面用 box-agent 自带的省电快照，不需要 ScreenStream；想让老人看更流畅的画面，再装 <a href="apk/ScreenStream-3.10.6-Android5+.apk" download>ScreenStream 3.10.6</a>。</li>
+        <li>ScreenStream 可能和投屏接收器抢 8080；装不上不影响省电快照。</li>
       </ul>
-      <p>装 APK：拷到 U 盘插盒子，用文件管理器打开；提示“未知来源”时允许。装完打开小盒精灵，按提示启用并设为默认输入法。</p>
+      <p>装 APK：拷到 U 盘插盒子，用文件管理器打开；提示“未知来源”时允许。装完打开小盒精灵，按提示启用并设为默认输入法；不设为默认，9978 端口不会启动。</p>
       <p class="warn">小盒精灵 1.4.1 和 2.5.0 包名相同但签名不同，不能覆盖安装；换版本要先卸载旧的。</p>
     </div>
   </details>
@@ -1647,9 +1649,9 @@ body::before{display:none}
         <li>确认手机/电脑和盒子在同一个局域网，盒子插网线也可以。</li>
         <li>小盒精灵主界面看实际地址和端口（默认 <code>9978</code>，被占用时可能变成 9979）。</li>
         <li>点“测试控制”能通，但按键没反应：把小盒精灵设为默认输入法；或在盒子开发者选项里开 ADB 调试。</li>
-        <li>画面打不开：Android 5.0+ 先在电脑浏览器打开 <code>http://盒子IP:8080/</code>，能看到 ScreenStream 页面；Android 4.4 打开 <code>http://电脑IP:8088/health</code>，看 <code>ok</code> 是否为 true、<code>last_error</code> 写了什么。</li>
+        <li>画面打不开：6SE 先访问 <code>https://盒子域名/api/screen/stream.jpeg</code>，能返回一张 JPEG 就是正常；ScreenStream 则先在电脑浏览器打开 <code>http://盒子IP:8080/</code>。</li>
         <li>4.4 装 ScreenStream 提示“解析失败/不兼容”是正常的，它最低要 Android 5.0；请改用 ADB 桥。</li>
-        <li>画面很卡：ScreenStream 把分辨率降到 50%、帧率 5、画质 40–60；ADB 桥把 <code>--fps</code> 降到 1、<code>--width</code> 降到 960、<code>--quality</code> 降到 55。</li>
+        <li>画面很卡：6SE 用省电快照即可，3–5 秒一张，别开流畅；ScreenStream 把分辨率降到 50%、帧率 5、画质 40–60。</li>
       </ul>
     </div>
   </details>
@@ -1672,7 +1674,7 @@ body::before{display:none}
     <div class="help-body">
       <p>盒子常开待机约 1–2W，电视待机约 2–3W，比反复开关机更省心。真正费电的是屏幕和持续推流。</p>
       <ul>
-        <li>ScreenStream / ADB 桥：分辨率 50%、帧率 5、画质 40–60，只在看的时候开；ADB 桥无人观看 60 秒会自动停止抓帧。</li>
+        <li>6SE 的省电快照由 box-agent 调 <code>screencap</code> 完成，3–5 秒一张；不看时页面会自动断开，盒子不持续编码。</li>
         <li>本页：默认“省电快照”，开“切到后台暂停”，无操作 10 分钟自动断开。</li>
         <li>电视：降低背光/亮度，开睡眠定时；老电视用红外关到待机。</li>
         <li>长期不看：用带计量的智能插座断电，或直接拔插头。</li>
@@ -1706,7 +1708,7 @@ body::before{display:none}
     </div>
   </details>
 
-  <p class="fineprint">安装包：小盒精灵 2.5.0（6SE / Android 5+）、小盒精灵 1.4.1（老 3C / Android 4.4）、ScreenStream 3.10.6（6SE / Android 5+）。6SE 的盒内 Tailscale + HTTPS 用 <code>box-agent</code>；ADB 桥只给老 3C。校验值见 <a href="apk/SHA256.txt" download>apk/SHA256.txt</a>。</p>
+  <p class="fineprint">安装包：小盒精灵 2.5.0（6SE / Android 5+）、小盒精灵 1.4.1（老 3C / Android 4.4）、ScreenStream 3.10.6（可选）。6SE 的盒内 Tailscale + HTTPS + 省电快照用 <code>box-agent</code>；ADB 桥只给老 3C。校验值见 <a href="apk/SHA256.txt" download>apk/SHA256.txt</a>。</p>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1718,6 +1720,7 @@ body::before{display:none}
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const STORAGE_KEY = 'tvRemote.config.v1';
+  const HOME_GATEWAY = 'https://aurora-6se.tail6646b7.ts.net';
   const DEFAULT_APPS = [
     { name: '极光TV', pkg: 'com.ktcp.video' },
     { name: '设置', pkg: 'com.android.settings' }
@@ -1728,7 +1731,7 @@ body::before{display:none}
     irBase: '',
     volumeTarget: 'tv',
     screenMode: 'snapshot',
-    snapshotSeconds: 1.5,
+    snapshotSeconds: 3,
     autoConnect: true,
     idleMinutes: 10,
     pauseWhenHidden: true,
@@ -1751,7 +1754,7 @@ body::before{display:none}
       });
       if (saved.volumeTarget === 'tv' || saved.volumeTarget === 'box') cfg.volumeTarget = saved.volumeTarget;
       if (saved.screenMode === 'snapshot' || saved.screenMode === 'mjpeg') cfg.screenMode = saved.screenMode;
-      if ([1, 1.5, 2, 3].includes(Number(saved.snapshotSeconds))) cfg.snapshotSeconds = Number(saved.snapshotSeconds);
+      if ([1, 1.5, 2, 3, 5].includes(Number(saved.snapshotSeconds))) cfg.snapshotSeconds = Number(saved.snapshotSeconds);
       if (typeof saved.autoConnect === 'boolean') cfg.autoConnect = saved.autoConnect;
       if ([0, 5, 10, 20].includes(Number(saved.idleMinutes))) cfg.idleMinutes = Number(saved.idleMinutes);
       if (typeof saved.pauseWhenHidden === 'boolean') cfg.pauseWhenHidden = saved.pauseWhenHidden;
@@ -2093,7 +2096,7 @@ body::before{display:none}
   function resetEmptyCopy() {
     el.screenEmptyTitle.textContent = '点一下，看看家里电视';
     el.screenEmptyText.textContent = state.cfg.screenMode === 'snapshot'
-      ? '默认用省电快照，1.5 秒一张；需要流畅画面可切到“流畅”。'
+      ? '默认用省电快照，3 秒一张；需要更流畅可切到“流畅”。'
       : '流畅画面会持续传输，适合手把手教操作；不看时记得断开。';
     el.btnConnectScreen.textContent = '连接画面';
   }
@@ -2423,7 +2426,7 @@ body::before{display:none}
       irBase: ir,
       volumeTarget: el.selVolume.value === 'box' ? 'box' : 'tv',
       screenMode: el.selMode.value === 'mjpeg' ? 'mjpeg' : 'snapshot',
-      snapshotSeconds: Number(el.selSnap.value) || 1.5,
+      snapshotSeconds: Number(el.selSnap.value) || 3,
       autoConnect: el.chkAuto.checked,
       idleMinutes: Number(el.selIdle.value) || 0,
       pauseWhenHidden: el.chkPause.checked,
@@ -2750,27 +2753,34 @@ body::before{display:none}
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
     const qs = new URLSearchParams(location.search);
     const forced = (qs.get('gateway') || qs.get('gw') || '').trim().replace(/\/+$/, '');
-    const base = forced || location.origin;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
-    try {
-      const res = await fetch(base + '/api/healthz', {
-        cache: 'no-store',
-        signal: controller.signal
-      });
-      if (!res.ok) return false;
-      const info = await res.json();
-      if (!info || info.gateway !== 'tv-remote-gateway') return false;
-      state.cfg.controlBase = base + '/api/tv';
-      state.cfg.screenUrl = base + '/api/screen/stream.jpeg';
-      saveConfig();
-      fillSettings();
-      return true;
-    } catch (err) {
-      return false;
-    } finally {
-      clearTimeout(timer);
+    const isGithubPages = /(^|\.)github\.io$/i.test(location.hostname);
+    const bases = forced
+      ? [forced]
+      : (isGithubPages ? [HOME_GATEWAY, location.origin] : [location.origin, HOME_GATEWAY]);
+
+    for (const base of bases) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const res = await fetch(base + '/api/healthz', {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        if (!res.ok) continue;
+        const info = await res.json();
+        if (!info || info.gateway !== 'tv-remote-gateway') continue;
+        state.cfg.controlBase = base + '/api/tv';
+        state.cfg.screenUrl = base + '/api/screen/stream.jpeg';
+        saveConfig();
+        fillSettings();
+        return true;
+      } catch (err) {
+        /* try the next base */
+      } finally {
+        clearTimeout(timer);
+      }
     }
+    return false;
   }
 
   async function init() {

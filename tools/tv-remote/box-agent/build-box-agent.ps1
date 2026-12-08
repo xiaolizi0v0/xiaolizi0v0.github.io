@@ -52,6 +52,7 @@ if (-not (Test-Path -LiteralPath $ccArm64) -or -not (Test-Path -LiteralPath $ccA
 
 $bin = Join-Path $root "bin"
 New-Item -ItemType Directory -Path $bin -Force | Out-Null
+$ldflags = "-s -w -X tailscale.com/version.longStamp=1.106.4-t000000000000-g000000000000 -X tailscale.com/version.shortStamp=1.106.4"
 
 Push-Location $root
 try {
@@ -63,22 +64,23 @@ try {
     $env:CGO_ENABLED = "0"
     $env:GOOS = "windows"
     $env:GOARCH = "amd64"
-    & $goPath build -trimpath -ldflags "-s -w" -o (Join-Path $bin "tv-box-agent-dev.exe") .
+    & $goPath build -trimpath -ldflags $ldflags -o (Join-Path $bin "tv-box-agent-dev.exe") .
     if ($LASTEXITCODE -ne 0) { throw "Windows 编译失败" }
 
     Write-Host "编译 6SE arm64（Android PIE）..." -ForegroundColor Cyan
     $env:CGO_ENABLED = "1"
     $env:GOOS = "android"
     $env:GOARCH = "arm64"
+    $env:GOARM = ""
     $env:CC = $ccArm64
-    & $goPath build -trimpath -buildmode=pie -ldflags "-s -w" -o (Join-Path $bin "tv-box-agent-arm64") .
+    & $goPath build -trimpath -buildmode=pie -ldflags $ldflags -o (Join-Path $bin "tv-box-agent-arm64") .
     if ($LASTEXITCODE -ne 0) { throw "arm64 编译失败" }
 
     Write-Host "编译 6SE armv7（Android PIE）..." -ForegroundColor Cyan
     $env:GOARCH = "arm"
     $env:GOARM = "7"
     $env:CC = $ccArm
-    & $goPath build -trimpath -buildmode=pie -ldflags "-s -w" -o (Join-Path $bin "tv-box-agent-arm") .
+    & $goPath build -trimpath -buildmode=pie -ldflags $ldflags -o (Join-Path $bin "tv-box-agent-arm") .
     if ($LASTEXITCODE -ne 0) { throw "arm 编译失败" }
 }
 finally {

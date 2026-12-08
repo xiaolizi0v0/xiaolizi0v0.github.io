@@ -7,7 +7,7 @@
 - 把 6SE 加入你的 tailnet（设备名默认 `aurora-6se`）
 - 用 Tailscale 的 `ListenTLS` 申请并加载 HTTPS 证书
 - 在 `https://<设备名>.<tailnet>.ts.net/` 提供控制页
-- 把 `/api/tv/*` 反代到 `127.0.0.1:9978`（TVRemoteIME），把 `/api/screen/*` 反代到 `127.0.0.1:8080`（ScreenStream）
+- 把 `/api/tv/*` 反代到 `127.0.0.1:9978`（TVRemoteIME），并直接调 Android `screencap` 提供 `/api/screen/stream.jpeg` 省电快照（ScreenStream 只是可选）
 
 控制页里的 `adoptGatewayConfig()` 会自动识别 `/api/healthz`，把控制服务和画面地址切到同源，所以不需要再手填 IP。
 
@@ -15,9 +15,7 @@
 
 1. 6SE 已开 ADB 网络调试，电脑能 `adb connect 盒子IP:5555`。
 2. 盒子已装 TVRemoteIME 2.5.0（用 `installer/box-install.ps1`）。
-3. 画面二选一：
-   - 盒子内装 ScreenStream 3.10.6，端口 8080（`box-install.ps1 -WithScreenStream`）；
-   - 或电脑上跑 ADB 画面桥 8088，但 box-agent 默认写的是 8080，需要改 `-screen`。
+3. 画面：默认用 box-agent 自带 `screencap` 快照，不需要装 ScreenStream；要更高帧率再装 ScreenStream 3.10.6（端口 8080），并注意它可能和投屏接收器抢端口。
 4. Tailscale 管理后台：
    - 启用 **HTTPS Certificates**（DNS 页）；
    - 创建一个 **Auth Key**（Settings → Keys → Generate auth key），建议 reusable、ephemeral 关、过期时间按需。
@@ -27,6 +25,8 @@
 
 需要 Go 1.27+ 和 Android NDK 27。普通安装不需要 Go/NDK，安装包里已经有 arm64/arm 的 Android PIE 二进制；只有改代码或改控制页后才需要重新编译。
 
+`go.mod` 使用 `replace tailscale.com => ./third_party/tailscale`。本地副本只改了 `ipn/localapi/cert.go` 和 `ipn/localapi/disabled_stubs.go`，让 Android 也能走 `/localapi/v0/cert`；不改这两处，`ListenTLS` 会一直 404、证书签不下来。编译还必须写版本 stamp，否则 Android 的 `version` 包会 panic。
+
 ```powershell
 cd C:\Users\xiaolizi0v0\Desktop\ponselBlog\xiaolizi0v0.github.io\tools\tv-remote\box-agent
 .\build-box-agent.ps1 -Go "C:\path\to\go.exe"
@@ -34,9 +34,9 @@ cd C:\Users\xiaolizi0v0\Desktop\ponselBlog\xiaolizi0v0.github.io\tools\tv-remote
 
 会生成：
 
-- `bin\tv-box-agent-arm64` —— 6SE 主用
-- `bin\tv-box-agent-arm` —— 32 位 fallback
-- `bin\tv-box-agent-dev.exe` —— Windows 本地测试
+- `bin\tv-box-agent-arm64`
+- `bin\tv-box-agent-arm` —— 这台 6SE 实际用 32 位
+- `bin\tv-box-agent-dev.exe`
 
 `build-box-agent.ps1` 会自动把上一层的 `index.html` 复制到 `web\index.html` 再嵌入，所以改完控制页要重新编译。
 
@@ -89,10 +89,10 @@ adb shell "cd /data/local/tmp/tv-remote && sh stop-box-agent.sh"
 
 - **需要 Tailscale 账号**：免费个人版即可；多人控制就是多个 tailnet 用户/设备。
 - **首次/重启后要启动**：没有 root，无法注册开机服务；盒子常开即可。断电重启后重新跑一次 `install-box-agent.ps1` 或 `start-box-agent.sh`。
-- **1GB 内存**：`tv-box-agent` 常驻约 40–70MB；ScreenStream 只在看画面时开，默认快照模式，不要长期开 MJPEG。
-- **HTTPS 证书**：必须在管理后台启用 HTTPS Certificates；否则 `ListenTLS` 会报错。证书由 Tailscale 自动申请/续期。
+- **1GB 内存**：`tv-box-agent` 常驻约 40–70MB；默认快照只在请求时抓一帧，不持续编码。ScreenStream 只在需要高帧率时开。
+- **HTTPS 证书**：必须在管理后台启用 HTTPS Certificates；证书由 Tailscale 自动申请/续期。Android 版必须用本目录修补过的 `third_party/tailscale`，否则 `/localapi/v0/cert` 是 404。
 - **端口**：`-listen :443` 是 tsnet 内部端口，不占 Android 的特权端口，不需要 root。
-- **Android 10 兼容性**：Android PIE 二进制（NDK bionic DNS），6SE 的 H618/Android 10 应该能跑；如果 `adb shell` 报 `Permission denied`，先 `chmod 755`；如果报 `no such file`，确认 ABI 选对。
+- **Android 10 兼容性**：Android PIE 二进制（NDK bionic DNS）。这台 6SE 的 `ro.product.cpu.abi=armeabi-v7a`，用 `tv-box-agent-arm`；如果 `adb shell` 报 `Permission denied`，先 `chmod 755`；如果报 `no such file`，确认 ABI 选对。
 - **不是 VPN**：tsnet 只处理自己的流量，不会把盒子所有 App 都塞进 Tailscale，功耗比官方 VPN App 低。
 - **电视开关**：box-agent 只能发 Android 按键；老长虹没有 HDMI-CEC 时，电视开关仍要红外网关/智能插座。盒子电源建议常开，或用智能插座上电自启。
 
@@ -104,4 +104,4 @@ adb shell "cd /data/local/tmp/tv-remote && sh stop-box-agent.sh"
 .\bin\tv-box-agent-dev.exe -dev -listen 127.0.0.1:8090 -tv http://127.0.0.1:9978 -screen http://127.0.0.1:8080
 ```
 
-打开 `http://127.0.0.1:8090/`，页面应显示“控制服务在线 / 画面在线”，按键会转到 9978，画面会转到 8080。
+打开 `http://127.0.0.1:8090/`，页面应显示“控制服务在线 / 画面在线”，按键会转到 9978。`-dev` 在 Windows 上没有 `/system/bin/screencap`，快照接口会 502；要测快照，需在 Android 盒子上跑，或给 `-dev` 配一个 mock `/api/screen/stream.jpeg`。

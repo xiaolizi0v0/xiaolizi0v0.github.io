@@ -6,15 +6,15 @@
 
 ## 1. 先看结论
 
-- **控制**：盒子装 `TVRemoteIME 2.5.0`，端口 9978；多人同时打开网页按键、打字。
-- **画面**：盒子装 `ScreenStream 3.10.6`，端口 8080；默认只看 1.5 秒一张的快照，点“看画面”才开 MJPEG。
+- **控制**：盒子装 `TVRemoteIME 2.5.0`，端口 9978；**必须把小盒精灵设为默认输入法**，9978 才会监听。多人可同时打开网页按键、打字。
+- **画面**：6SE 默认用 `box-agent` 直接调 Android `screencap` 的**省电快照**，3 秒一张，不需要 ScreenStream、不需要录屏授权。ScreenStream 只作为可选的高帧率方案。
 - **远程 + HTTPS**：盒子跑 `tv-box-agent`（Tailscale 官方 `tsnet` 库，userspace，不需要 root），直接在盒内提供：
-  - `https://aurora-6se.<你的 tailnet>.ts.net/` 控制页
+  - `https://aurora-6se.tail6646b7.ts.net/` 控制页
   - `/api/tv/*` → 盒子 9978
-  - `/api/screen/*` → 盒子 8080
+  - `/api/screen/stream.jpeg` → 盒内 `screencap` 快照
 - **多人**：家人手机/电脑装 Tailscale，加入同一个 tailnet，打开同一个 HTTPS 地址即可；不需要公网 IP、端口映射、DDNS。
-- **低功耗**：6SE 常开约 3–6W；不再需要 24 小时开电脑。ScreenStream 不看了就停，默认快照比持续 MJPEG 省流量和 CPU。
-- **电视开关**：老长虹一般没有 HDMI-CEC，盒子关不了电视；要红外网关（ESP32/ Broadlink）或智能插座。盒子建议常开，断电后无法远程唤醒。
+- **低功耗**：6SE 常开约 3–6W；不再需要 24 小时开电脑。快照 3–5 秒一张，不看了页面自动断开。
+- **电视开关**：老长虹一般没有 HDMI-CEC，盒子关不了电视；要红外网关（ESP32/Broadlink）或智能插座。盒子建议常开，断电后无法远程唤醒。
 - **腾讯会议**：6SE 的 1GB 内存跑不了腾讯会议 Rooms（要求 Android 8+、至少 3GB 内存）。视频通话仍需一台迷你主机/旧笔记本 + 摄像头，或家人用手机开会；盒子继续只管看电视。
 
 ## 2. 最终拓扑
@@ -32,10 +32,11 @@
                                      │ tv-box-agent（tsnet :443）   │
                                      │   ├─ 控制页 index.html       │
                                      │   ├─ /api/tv  → 127.0.0.1:9978│
-                                     │   └─ /api/screen → :8080     │
+                                     │   └─ /api/screen/stream.jpeg │
+                                     │        └─ 盒内 screencap 快照 │
                                      │                             │
                                      │ TVRemoteIME 2.5.0  :9978     │
-                                     │ ScreenStream 3.10.6 :8080    │
+                                     │ ScreenStream 3.10.6 :8080 可选│
                                      └──────────────┬──────────────┘
                                                     │ HDMI
                                      ┌──────────────▼──────────────┐
@@ -51,13 +52,13 @@
 | 需求 | 实现 |
 |---|---|
 | 网线连接 | 6SE 百兆网口；ScreenStream 设置里关掉“仅 WiFi” |
-| 远程按键/打字 | TVRemoteIME 2.5.0，端口 9978 |
-| 远程看盒子画面 | ScreenStream 3.10.6，默认快照，按需 MJPEG |
-| 多人同时控制 | 多个 Tailscale 用户/设备打开同一个 HTTPS 页 |
-| 公网 HTTPS 地址 | `tv-box-agent` 用 tsnet `ListenTLS`，Tailscale 自动签发证书 |
+| 远程按键/打字 | TVRemoteIME 2.5.0，端口 9978；必须设为默认输入法 |
+| 远程看盒子画面 | `box-agent` 调 `screencap`，3–5 秒一张省电快照；ScreenStream 可选 |
+| 多人同时控制 | 多个 Tailscale 用户/设备打开同一个 HTTPS 页；快照有 700ms 合并缓存 |
+| 公网 HTTPS 地址 | `tv-box-agent` 用 tsnet `ListenTLS`；已修补 Android 端证书接口，证书可正常签发 |
 | 电视开关 | 红外网关或智能插座；盒子本身用 Android POWER 键 |
 | 盒子开关 | 建议常开；断电重启后要重新启动 box-agent |
-| 低功耗 | 盒子 3–6W，无常开电脑；画面按需 |
+| 低功耗 | 盒子 3–6W，无常开电脑；默认快照，不持续编码 |
 | 老人观看 | 电视端只负责显示；家人远程操作，页面有大字/老人模式 |
 | 腾讯会议 | 6SE 跑不了 Rooms；加迷你主机/旧笔记本，或家人手机开会 |
 
@@ -79,36 +80,42 @@
 
 ```powershell
 cd C:\Users\xiaolizi0v0\Desktop\ponselBlog\xiaolizi0v0.github.io\tools\tv-remote\installer
-.\box-install.ps1 -BoxIp 192.168.1.60 -WithScreenStream
+.\box-install.ps1 -BoxIp 192.168.1.60
 ```
 
 它会：
 
 - 按 SDK 选包：6SE 是 SDK 29 → `TVRemoteIME 2.5.0`；
-- 安装并设为默认输入法；
-- 可选安装 `ScreenStream 3.10.6` 并打开；
-- 设置悬浮窗、保持唤醒。
+- 安装并尝试启用输入法；
+- 不再强制安装 ScreenStream（省电快照不需要）。
 
 然后在电视上：
 
-1. 打开 ScreenStream，允许录屏；
-2. 设置端口 **8080**；
-3. 关掉“仅 WiFi”（插网线时必须）；
-4. 分辨率 720p、帧率 5fps 左右即可；不看了点停止。
+1. 打开小盒精灵；
+2. 按界面提示把 **小盒精灵设为默认输入法**；这一步不做，9978 不会监听；
+3. 看到 `http://盒子IP:9978/` 后，用 adb 验证：`adb shell "ss -ltn | grep 9978"`；
+4. 画面不用配置，`box-agent` 会直接 `screencap`。
 
 ### 5.2 盒内 Tailscale + HTTPS
 
 ```powershell
 cd C:\Users\xiaolizi0v0\Desktop\ponselBlog\xiaolizi0v0.github.io\tools\tv-remote\box-agent
-.\build-box-agent.ps1 -Go "C:\path\to\go.exe"   # 首次或改过控制页后
+# 一般直接用已编译好的 bin\tv-box-agent-arm，不需要重新编译
 .\install-box-agent.ps1 -BoxIp 192.168.1.60 -AuthKey tskey-auth-xxxx
 ```
 
-`build-box-agent.ps1` 会生成：
+如果要重新编译：
 
-- `bin\tv-box-agent-arm64`：6SE 主用；
-- `bin\tv-box-agent-arm`：32 位 fallback；
-- `bin\tv-box-agent-dev.exe`：Windows 本地测试。
+- 需要 Go 1.27+、Android NDK 27；
+- `go.mod` 里已有 `replace tailscale.com => ./third_party/tailscale`；
+- `third_party/tailscale` 是官方 `v1.106.4` 的本地副本，只改了 `ipn/localapi/cert.go` 和 `disabled_stubs.go`，让 Android 也能走 `/localapi/v0/cert`。不改这两处，`ListenTLS` 会一直返回 404、证书签不下来；
+- 编译时必须写版本 stamp，否则 Android 的 `version` 包会 panic：
+
+```powershell
+.\build-box-agent.ps1 -Go "C:\path\to\go.exe"
+```
+
+`build-box-agent.ps1` 已把 `third_party`、版本 stamp 和 Android NDK 链接参数写进去。
 
 `install-box-agent.ps1` 会：
 
@@ -137,11 +144,20 @@ open: https://aurora-6se.tailxxxx.ts.net/
 ### 5.3 家人设备
 
 1. 手机/电脑安装 Tailscale，登录同一 tailnet；
-2. 打开 `https://aurora-6se.tailxxxx.ts.net/`；
-3. 第一次打开如果提示“未配置”，在设置里确认：
-   - 控制服务：`https://aurora-6se.tailxxxx.ts.net/api/tv`
-   - 画面：`https://aurora-6se.tailxxxx.ts.net/api/screen/stream.jpeg`
-4. 页面会自动识别 `/api/healthz`，通常不需要手填。
+2. 确认 Tailscale 的 **MagicDNS** 开启（Android/iOS 默认开；Windows 如果关了就 `tailscale set --accept-dns=true`）；
+3. 打开 `https://aurora-6se.tail6646b7.ts.net/`；
+4. 第一次打开如果提示“未配置”，在设置里确认：
+   - 控制服务：`https://aurora-6se.tail6646b7.ts.net/api/tv`
+   - 画面：`https://aurora-6se.tail6646b7.ts.net/api/screen/stream.jpeg`
+5. 页面会自动识别 `/api/healthz`，通常不需要手填。
+
+如果 Windows 上域名不解析，但 `tailscale ping aurora-6se` 能通，可以临时加 hosts：
+
+```
+100.79.92.58 aurora-6se.tail6646b7.ts.net
+```
+
+（路径：`C:\Windows\System32\drivers\etc\hosts`，需要管理员权限。）
 
 ### 5.4 GitHub Pages 入口（可选）
 
@@ -151,13 +167,19 @@ open: https://aurora-6se.tailxxxx.ts.net/
 tools/tv-remote/index.html
 ```
 
-可以继续 push 到 GitHub Pages。页面支持用查询参数指定盒子网关：
+可以继续 push 到 GitHub Pages。页面默认网关已经写成 `https://aurora-6se.tail6646b7.ts.net`，所以直接打开：
 
 ```
-https://xiaolizi0v0.github.io/tools/tv-remote/?gateway=https://aurora-6se.tailxxxx.ts.net
+https://xiaolizi0v0.github.io/tools/tv-remote/
 ```
 
-打开后会自动把控制/画面地址指向盒子；`tv-box-agent` 已给 `/api/*` 加了 CORS，允许 GitHub Pages 跨域调用。
+就会自动连盒子；也可以用查询参数覆盖：
+
+```
+https://xiaolizi0v0.github.io/tools/tv-remote/?gateway=https://aurora-6se.tail6646b7.ts.net
+```
+
+打开后会自动把控制/画面地址指向盒子；`tv-box-agent` 已给 `/api/*` 加了 CORS，允许 GitHub Pages 跨域调用。首次识别给 6 秒超时，慢网络也能过。
 
 注意：
 
@@ -207,14 +229,17 @@ https://xiaolizi0v0.github.io/tools/tv-remote/?gateway=https://aurora-6se.tailxx
 已经做的：
 
 - Tailscale 用 `tsnet` userspace，不启用 Android VPNService，不接管所有 App 流量；
-- 控制页默认 **快照模式**（1.5 秒一张），不打开“看画面”就不持续拉 MJPEG；
-- ScreenStream 不看了就停止，避免持续编码；
+- 控制页默认 **省电快照 3 秒一张**，不打开“看画面”就不抓屏；
+- 快照由 `box-agent` 调一次 `screencap`，返回 1280×720 JPEG，约 30–60KB；多人同时看有 700ms 合并缓存；
+- 切到后台/10 分钟无操作自动断开，盒子停止抓屏；
+- ScreenStream 只在需要高帧率时开，不看了就停止；
 - 不需要常开电脑/树莓派；
 - 6SE 空闲 3–6W，比 N100 主机（6–15W）+ 常开路由器方案低。
 
 建议：
 
 - 电视看完就关；盒子常开；
+- 默认 3 秒快照，老人不盯着看时切 5 秒；
 - ScreenStream 分辨率 720p、5fps、码率别拉满；
 - 不在外网时关掉 Tailscale（家人手机侧），减少手机耗电；
 - 如果一天只看一两小时，可以用智能插座给盒子定时断电，但远程控制会失效，按需取舍。
@@ -232,15 +257,16 @@ https://xiaolizi0v0.github.io/tools/tv-remote/?gateway=https://aurora-6se.tailxx
 | 路径 | 作用 |
 |---|---|
 | `index.html` | 海信爱家风格控制页；可放 GitHub Pages，也由 box-agent 内置 |
-| `box-agent/` | 盒内 Tailscale + HTTPS + 反代（Go/tsnet） |
-| `box-agent/bin/tv-box-agent-arm64` | 6SE 主用二进制 |
-| `box-agent/bin/tv-box-agent-arm` | 32 位 fallback |
+| `box-agent/` | 盒内 Tailscale + HTTPS + 快照 + 反代（Go/tsnet） |
+| `box-agent/third_party/tailscale/` | 官方 v1.106.4 本地副本；修补 Android 证书接口 |
+| `box-agent/bin/tv-box-agent-arm64` | 6SE arm64 二进制 |
+| `box-agent/bin/tv-box-agent-arm` | 6SE 32 位二进制（本机实机用的是这个） |
 | `box-agent/bin/tv-box-agent-dev.exe` | Windows 本地测试 |
 | `box-agent/install-box-agent.ps1` | 推送并启动盒内 agent |
 | `box-agent/start-box-agent.sh` / `stop-box-agent.sh` | 盒子端启停 |
-| `installer/box-install.ps1` | 装 TVRemoteIME 2.5.0 / ScreenStream |
+| `installer/box-install.ps1` | 装 TVRemoteIME 2.5.0 / 可选 ScreenStream |
 | `apk/TVRemoteIME-2.5.0-Android5+.apk` | 6SE 控制 |
-| `apk/ScreenStream-3.10.6-Android5+.apk` | 6SE 画面 |
+| `apk/ScreenStream-3.10.6-Android5+.apk` | 可选高帧率画面 |
 | `gateway/tv_gateway.py` | 旧方案的电脑网关，保留作 fallback |
 | `bridge/adb_screen_bridge.py` | 旧 3C 的 ADB 画面桥，6SE 不需要 |
 | `README-3C-legacy.md` | 旧 3C 方案备份 |
@@ -248,19 +274,23 @@ https://xiaolizi0v0.github.io/tools/tv-remote/?gateway=https://aurora-6se.tailxx
 
 ## 11. 已验证 / 还没验证
 
-已验证：
+已在 6SE 实机验证：
 
-- `tv-box-agent` 通过 `go vet`，Windows/arm64/arm 三份二进制编译通过；
-- 本地 `-dev` 模式：控制页自动识别 `/api/healthz`，状态“控制服务在线/画面在线”，按键 POST 正确转发到 9978，`/api/screen/stream.jpeg` 正确转发到 8080，页面无 JS 错误；
-- `box-install.ps1` 6SE dry-run：SDK 29 选 2.5.0，ScreenStream 安装路径正确；
-- `install-box-agent.ps1` dry-run：arm64 选择、推送、启动命令正确。
+- ADB 型号 `Q601F` / `cupid-p2`，Android 10 / SDK 29 / `armeabi-v7a`；
+- `TVRemoteIME 2.5.0` 安装成功；**设为默认输入法后** `9978` 端口正常监听；
+- `tv-box-agent` arm 32 位二进制运行，Tailscale 节点 `aurora-6se` 在线（`100.79.92.58`）；
+- HTTPS 证书已签发，`https://aurora-6se.tail6646b7.ts.net/api/healthz` 返回 200；
+- `/api/tv/version` 返回 `2.5.0`，`/api/tv/key` 能控制盒子（已用主页键验证）；
+- `/api/screen/stream.jpeg` 返回 1280×720 JPEG，页面显示“省电快照 · 3 秒/张”“画面在线”；
+- GitHub Pages 同款页面用 `?gateway=https://aurora-6se.tail6646b7.ts.net` 自动识别成功，无 JS 错误。
 
-还没验证：
+还没验证 / 仍需硬件：
 
-- 6SE 实机跑 `tv-box-agent`：Android PIE arm64 二进制（NDK bionic DNS），Android 10 应该能跑，但需要你实际装一次；如果报错，把 `box-agent.log` 发我。
-- Tailscale 登录与 HTTPS 证书：需要你的 tailnet 和 Auth Key；`ListenTLS` 依赖后台启用 HTTPS Certificates。
-- ScreenStream 在 6SE 的录屏权限/网线模式：需要电视上实际授权一次。
-- 电视红外/智能插座：取决于你家电视型号和插座。
+- 6SE 的 `eth0` 当前 `NO-CARRIER`，实际走 Wi-Fi；要用网线，先确认路由器 LAN 口/网线/端口灯；
+- 盒子重启后 `box-agent` 不会自启（没有 root），需要重跑安装脚本；下一步可做开机自启 APK；
+- 电视红外/智能插座还没落地；老长虹没有 HDMI-CEC；
+- USB 摄像头/麦克风没在 6SE 上验证；腾讯会议仍不建议装在 6SE；
+- ScreenStream 因 8080 被 `com.xiaopaitech.castreceiver` 占用，未跑通；省电快照已替代它。
 
 ## 12. 常见问题
 
@@ -271,13 +301,19 @@ A：没给 Auth Key，或 Key 过期。打开日志里的链接授权，或重�
 A：Tailscale 管理后台 → DNS → 启用 HTTPS Certificates；再重跑 `start-box-agent.sh`。
 
 **Q：`Permission denied` / `no such file`？**
-A：确认 ABI 选对（6SE 通常 arm64-v8a），`chmod 755` 已由脚本执行；如果盒子是 32 位 userspace，用 `tv-box-agent-arm`。
+A：确认 ABI 选对（这台 6SE 是 **armeabi-v7a**，用 `tv-box-agent-arm`，不是 arm64），`chmod 755` 已由脚本执行。
+
+**Q：HTTPS 打不开，日志里是 `TLS handshake error ... 404 page not found`？**
+A：这是 Android 版 `tsnet` 的证书接口被 Tailscale 官方构建标签排除了。当前 `third_party/tailscale` 已修补 `ipn/localapi/cert.go` 和 `disabled_stubs.go`，重新编译的二进制才能签证书。直接换用本包里的 `bin/tv-box-agent-arm`，不要用旧包。
+
+**Q：9978 没监听，页面显示“控制服务离线”？**
+A：把小盒精灵设为默认输入法。它是输入法服务里起的 HTTP 服务，只“启用”不“设为默认”时端口不会开。用 `adb shell "ss -ltn | grep 9978"` 确认。
 
 **Q：盒子重启后 HTTPS 打不开？**
-A：没有 root，无法注册开机服务；盒子常开即可。断电重启后重跑 `install-box-agent.ps1` 或 `adb shell "cd /data/local/tmp/tv-remote && sh start-box-agent.sh"`。
+A：没有 root，无法注册开机服务；盒子常开即可。断电重启后重跑 `install-box-agent.ps1` 或 `adb shell "cd /data/local/tmp/tv-remote && sh start-box-agent.sh"`。下一步可做开机自启 APK。
 
 **Q：ScreenStream 页面打不开？**
-A：设置里关掉“仅 WiFi”；端口 8080；电视上先允许录屏；不看了停止，避免占内存。
+A：6SE 不需要它；省电快照已内置。确实要流畅画面时，先停掉 `com.xiaopaitech.castreceiver` 释放 8080，或在 ScreenStream 里换端口，并让 `box-agent -screen` 指向同一端口。
 
 **Q：GitHub Pages 打开提示离线？**
 A：用 `?gateway=https://aurora-6se.tailxxxx.ts.net` 打开，或清掉旧 localStorage；CORS 已允许。
