@@ -1154,9 +1154,14 @@
           "title": "第19集",
           "url": "https://cdn.yzzy30-play.com/20261123/62153_d892cfee/3000k/hls/mixed.m3u8",
           "watched": true
+        },
+        {
+          "title": "第20集",
+          "url": "https://player.yzzyvip-35.com/20261130/21573_d24e4136/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
-      "updatedAt": 1795944729600
+      "updatedAt": 1797410181937
     },
     {
       "watchedDate": "2026-08-21",
