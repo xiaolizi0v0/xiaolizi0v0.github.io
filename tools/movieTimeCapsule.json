@@ -9685,9 +9685,14 @@
           "title": "20261203下",
           "url": "https://player.yzzy37-play.vip/20261203/6781_2a845d4d/3000k/hls/mixed.m3u8",
           "watched": true
+        },
+        {
+          "title": "20261210上",
+          "url": "https://svip.yzzy33-play.vip/20261210/23975_a5537a7e/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
-      "updatedAt": 1796390054082
+      "updatedAt": 1797410322094
     },
     {
       "watchedDate": "2026-11-09",
