@@ -9666,7 +9666,7 @@
         {
           "title": "20261210上",
           "url": "https://svip.yzzy33-play.vip/20261210/23975_a5537a7e/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "20261210下",
@@ -9676,7 +9676,7 @@
       ],
       "watchedDate": "2026-11-08",
       "timestamp": 1794111965004,
-      "updatedAt": 1797410344380
+      "updatedAt": 1797600303552
     },
     {
       "watchedDate": "2026-10-22",
