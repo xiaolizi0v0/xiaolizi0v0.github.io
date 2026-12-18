@@ -489,7 +489,7 @@
         {
           "title": "第106集",
           "url": "https://svip.yzzy33-play.vip/20261204/23744_a11ee83e/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第107集",
@@ -497,7 +497,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1797594315337
+      "updatedAt": 1797595393782
     },
     {
       "watchedDate": "2026-08-21",
