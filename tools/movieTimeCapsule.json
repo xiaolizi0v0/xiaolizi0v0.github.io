@@ -484,7 +484,7 @@
         {
           "title": "第105集",
           "url": "https://cdn.yzzy31-play.com/20261127/29650_fc363ff0/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第106集",
@@ -497,7 +497,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1797593388655
+      "updatedAt": 1797594315337
     },
     {
       "watchedDate": "2026-08-21",
