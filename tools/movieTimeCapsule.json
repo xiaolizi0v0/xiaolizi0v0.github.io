@@ -6294,7 +6294,7 @@
         {
           "title": "第20集",
           "url": "https://player.yzzy37-play.vip/20261126/3978_a8badd37/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第21集",
@@ -6304,7 +6304,7 @@
       ],
       "watchedDate": "2026-08-23",
       "timestamp": 1787430287694,
-      "updatedAt": 1797409985136
+      "updatedAt": 1797590288064
     },
     {
       "watchedDate": "2026-08-24",
