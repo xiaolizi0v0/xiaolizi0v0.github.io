@@ -9934,7 +9934,7 @@
         {
           "title": "第15集",
           "url": "https://cdn.yzzy31-play.com/20261112/28906_71f7e51e/index.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第16集",
@@ -9982,7 +9982,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1797843387287
+      "updatedAt": 1797859068926
     },
     {
       "watchedDate": "2026-11-17",
