@@ -10176,7 +10176,7 @@
         {
           "title": "第02集",
           "url": "https://svip.yzzy33-play.vip/20261217/24275_681e639b/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第03集",
@@ -10186,7 +10186,7 @@
       ],
       "watchedDate": "2026-12-24",
       "timestamp": 1798099723362,
-      "updatedAt": 1798102431597
+      "updatedAt": 1798103354064
     }
   ],
   "deleted": {
