@@ -6324,7 +6324,7 @@
         {
           "title": "第22集",
           "url": "https://cdn.yzzy30-play.com/20261210/62784_298ed20c/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第23集",
@@ -6339,7 +6339,7 @@
       ],
       "watchedDate": "2026-08-23",
       "timestamp": 1787430287694,
-      "updatedAt": 1798099609550
+      "updatedAt": 1798120627824
     },
     {
       "watchedDate": "2026-08-24",
