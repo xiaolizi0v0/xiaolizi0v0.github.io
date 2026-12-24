@@ -6312,9 +6312,14 @@
           "title": "第21集",
           "url": "https://player.yzzyvip-35.com/20261203/21778_2493b766/3000k/hls/mixed.m3u8",
           "watched": true
+        },
+        {
+          "title": "第22集",
+          "url": "https://cdn.yzzy30-play.com/20261210/62784_298ed20c/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
-      "updatedAt": 1797591398198
+      "updatedAt": 1798099589575
     },
     {
       "watchedDate": "2026-08-24",
