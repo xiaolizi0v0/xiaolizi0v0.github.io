@@ -9994,7 +9994,7 @@
         {
           "title": "第20集",
           "url": "https://player.yzzyvip-35.com/20261116/20741_ff41e552/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第21集",
@@ -10017,7 +10017,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1798100339436
+      "updatedAt": 1798106701434
     },
     {
       "watchedDate": "2026-11-17",
