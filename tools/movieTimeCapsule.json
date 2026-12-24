@@ -10167,10 +10167,16 @@
       "liked": 0,
       "done": 0,
       "count": 1,
-      "eps": [],
+      "eps": [
+        {
+          "title": "第01集",
+          "url": "https://svip.yzzy33-play.vip/20261217/24274_33d208e8/3000k/hls/mixed.m3u8",
+          "watched": false
+        }
+      ],
       "watchedDate": "2026-12-24",
       "timestamp": 1798099723362,
-      "updatedAt": 1798099723362
+      "updatedAt": 1798099777667
     }
   ],
   "deleted": {
