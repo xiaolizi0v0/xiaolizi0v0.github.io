@@ -10301,11 +10301,16 @@
           "title": "第01集",
           "url": "https://cdn.yzzy31-play.com/20261204/30040_08388373/3000k/hls/mixed.m3u8",
           "watched": false
+        },
+        {
+          "title": "第02集",
+          "url": "https://cdn.yzzy31-play.com/20261204/30041_a83d567f/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274030119,
-      "updatedAt": 1798274585800
+      "updatedAt": 1798274594525
     },
     {
       "id": "baike-19038076",
