@@ -10545,11 +10545,16 @@
           "title": "第25集",
           "url": "https://cdn.yzzy31-play.com/20261201/29870_4d612ec0/3000k/hls/mixed.m3u8",
           "watched": false
+        },
+        {
+          "title": "第26集",
+          "url": "https://cdn.yzzy31-play.com/20261201/29871_cd627431/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274327567,
-      "updatedAt": 1798274923505
+      "updatedAt": 1798274931191
     },
     {
       "id": "baike-24369464",
