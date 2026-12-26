@@ -10310,7 +10310,7 @@
         {
           "title": "第03集",
           "url": "https://cdn.yzzy31-play.com/20261204/30042_ee812d04/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第04集",
@@ -10360,7 +10360,7 @@
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274030119,
-      "updatedAt": 1798283141159
+      "updatedAt": 1798284025950
     },
     {
       "id": "baike-19038076",
