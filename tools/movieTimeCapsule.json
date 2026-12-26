@@ -10337,7 +10337,7 @@
         {
           "title": "第08集",
           "url": "https://svip.yzzy33-play.vip/20261209/23934_69516965/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第09集",
@@ -10360,7 +10360,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1798292995144
+      "updatedAt": 1798294435356
     },
     {
       "watchedDate": "2026-12-26",
