@@ -10490,11 +10490,16 @@
           "title": "第14集",
           "url": "https://cdn.yzzy31-play.com/20261124/29523_b3ca9f30/3000k/hls/mixed.m3u8",
           "watched": false
+        },
+        {
+          "title": "第15集",
+          "url": "https://cdn.yzzy30-play.com/20261125/62218_1dd8dd6f/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274327567,
-      "updatedAt": 1798274835719
+      "updatedAt": 1798274844320
     },
     {
       "id": "baike-24369464",
