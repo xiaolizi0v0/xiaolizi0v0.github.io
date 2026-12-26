@@ -10347,7 +10347,7 @@
         {
           "title": "第10集",
           "url": "https://cdn.yzzy30-play.com/20261211/62844_5e58ee94/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第11集",
@@ -10360,7 +10360,7 @@
           "watched": false
         }
       ],
-      "updatedAt": 1798297417209
+      "updatedAt": 1798298045286
     },
     {
       "watchedDate": "2026-12-26",
