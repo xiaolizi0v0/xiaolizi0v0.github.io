@@ -156,6 +156,15 @@ const dataConfig = {
   //笔记
   notes: [
     {
+      id: "17",
+      title: "字节级 BPE 分词器完全指南（CS336 作业一）",
+      icon: "fas fa-microchip",
+      description: "从 low 到 lowest 图解字节级 BPE：预分词与词频压缩、字典序平局规则、倒排索引+惰性最大堆+并行分块 19 倍加速、Encode/Decode 工程细节与自定义词元 Embedding 预热对照实验。",
+      file: "notes/字节级BPE分词器_CS336作业一.md",
+      date: "2026-12-28",
+      cover: "image/bpe_cs336/01_tokenization_granularity.png"
+    },
+    {
       id: "1",
       title: "计划表",
       icon: "fas fa-calendar-alt",
@@ -305,7 +314,7 @@ const dataConfig = {
     other: "其他工具"
   },
   version: "1.0.0",
-  lastUpdated: "2025-10-22"
+  lastUpdated: "2026-12-28"
 };
 
 // 导出配置对象
