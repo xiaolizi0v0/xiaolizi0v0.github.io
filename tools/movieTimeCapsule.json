@@ -10444,7 +10444,7 @@
         {
           "title": "第05集",
           "url": "https://svip.yzzy33-play.vip/20261119/23178_d572948a/3000k/hls/mixed.m3u8",
-          "watched": false
+          "watched": true
         },
         {
           "title": "第06集",
@@ -10554,7 +10554,7 @@
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274327567,
-      "updatedAt": 1798455041042
+      "updatedAt": 1798457045158
     },
     {
       "id": "baike-24369464",
