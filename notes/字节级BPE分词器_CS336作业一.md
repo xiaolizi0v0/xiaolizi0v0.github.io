@@ -114,6 +114,37 @@
 
 ![相同的预分词只保留一份，出现次数成为统计权重](../image/bpe_cs336/07_word_freq_table.png)
 
+#### Python 核心代码：隔离特殊词元 + GPT-2 预分词建词频表
+
+```python
+import re
+from collections import Counter
+import regex  # 需支持 Unicode 类别 \p{L} / \p{N}（pip install regex）
+
+# GPT-2 官方预分词正则（训练与推理必须完全一致）
+GPT2_PAT = regex.compile(
+    r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+"""
+)
+
+def build_word_freqs(text: str, special_tokens: list[str]) -> Counter[tuple[bytes, ...]]:
+    """先按特殊词元切分隔离，再做预分词并去重统计词频"""
+    if special_tokens:
+        # 按长度降序拼接，保证前缀重叠时“最长优先”匹配
+        special_pat = "|".join(re.escape(tok) for tok in sorted(special_tokens, key=len, reverse=True))
+        chunks = re.split(special_pat, text)
+    else:
+        chunks = [text]
+
+    word_freqs: Counter[tuple[bytes, ...]] = Counter()
+    for chunk in chunks:
+        for match in GPT2_PAT.finditer(chunk):
+            raw_bytes = match.group(0).encode("utf-8")
+            # 拆成单字节元组，例如 b"low" -> (b"l", b"o", b"w")
+            token_tuple = tuple(bytes([b]) for b in raw_bytes)
+            word_freqs[token_tuple] += 1
+    return word_freqs
+```
+
 ---
 
 ## 三、手算一遍 BPE：高频合并与字典序平局规则
@@ -154,6 +185,58 @@
 ![6 轮合并完成：6 条有序规则，词表大小达到 263](../image/bpe_cs336/09_bpe_hand_calc_6_rounds.png)
 
 6 轮后词表大小变为 **263**，且这 6 条规则按产生顺序存入 `merges` 列表。
+
+#### Python 核心代码：朴素版 BPE 训练与平局规则
+
+```python
+from collections import defaultdict
+
+def merge_word(word: tuple[bytes, ...], pair: tuple[bytes, bytes]) -> tuple[bytes, ...]:
+    """把单词序列中所有相邻的 pair=(a, b) 替换为 a+b"""
+    a, b = pair
+    merged = a + b
+    out, i, n = [], 0, len(word)
+    while i < n:
+        if i + 1 < n and word[i] == a and word[i + 1] == b:
+            out.append(merged)
+            i += 2
+        else:
+            out.append(word[i])
+            i += 1
+    return tuple(out)
+
+def train_bpe_naive(
+    word_freqs: dict[tuple[bytes, ...], int],
+    vocab_size: int,
+    special_tokens: list[str],
+):
+    # 1. 初始化词表：0~255 单字节 + 特殊词元
+    vocab: dict[int, bytes] = {i: bytes([i]) for i in range(256)}
+    for tok in special_tokens:
+        vocab[len(vocab)] = tok.encode("utf-8")
+
+    merges: list[tuple[bytes, bytes]] = []
+    freqs = dict(word_freqs)
+
+    # 2. 迭代合并，直到词表达到目标大小
+    while len(vocab) < vocab_size:
+        pair_counts: dict[tuple[bytes, bytes], int] = defaultdict(int)
+        for word, count in freqs.items():
+            for i in range(len(word) - 1):
+                pair_counts[(word[i], word[i + 1])] += count
+        if not pair_counts:
+            break
+
+        # 核心平局规则：Python 元组比较先比频次 x[1]，频次相同再比字节字典序 x[0]（取更大者）
+        best_pair, _ = max(pair_counts.items(), key=lambda x: (x[1], x[0]))
+        merges.append(best_pair)
+        vocab[len(vocab)] = best_pair[0] + best_pair[1]
+
+        # 全量重写词频表（朴素版性能瓶颈所在）
+        freqs = {merge_word(word, best_pair): count for word, count in freqs.items()}
+
+    return vocab, merges
+```
 
 ---
 
@@ -220,6 +303,87 @@ class ReversePair:
 
 ![第二板斧：惰性删除最大堆核对实时频次表，丢弃过期记录](../image/bpe_cs336/12_opt2_lazy_max_heap.png)
 
+#### Python 核心代码：倒排索引 + 惰性最大堆合并主循环
+
+```python
+import heapq
+from collections import defaultdict
+
+def train_bpe_fast(
+    word_freqs: dict[tuple[bytes, ...], int],
+    vocab_size: int,
+    special_tokens: list[str],
+):
+    vocab: dict[int, bytes] = {i: bytes([i]) for i in range(256)}
+    for tok in special_tokens:
+        vocab[len(vocab)] = tok.encode("utf-8")
+
+    # 用列表下标 wid 标识每个去重词，便于倒排索引定位
+    words = [list(w) for w in word_freqs.keys()]
+    counts = list(word_freqs.values())
+
+    pair_counts: dict[tuple[bytes, bytes], int] = defaultdict(int)
+    pair_to_words: dict[tuple[bytes, bytes], set[int]] = defaultdict(set)
+
+    # 初始化全局频次表与倒排索引
+    for wid, (word, freq) in enumerate(zip(words, counts)):
+        for i in range(len(word) - 1):
+            p = (word[i], word[i + 1])
+            pair_counts[p] += freq
+            pair_to_words[p].add(wid)
+
+    # 初始化最大堆：(-频次, ReversePair(字节对))
+    heap = [(-cnt, ReversePair(p)) for p, cnt in pair_counts.items() if cnt > 0]
+    heapq.heapify(heap)
+
+    merges: list[tuple[bytes, bytes]] = []
+    while len(vocab) < vocab_size and heap:
+        # 1. 惰性弹出：核对实时频次表，丢弃过期记录
+        neg_cnt, rev_pair = heapq.heappop(heap)
+        best_pair = rev_pair.pair
+        if pair_counts.get(best_pair, 0) != -neg_cnt or -neg_cnt <= 0:
+            continue
+
+        merges.append(best_pair)
+        merged_token = best_pair[0] + best_pair[1]
+        vocab[len(vocab)] = merged_token
+
+        # 2. 查倒排索引：只取出真正包含 best_pair 的受影响词
+        affected_wids = list(pair_to_words.pop(best_pair, set()))
+        touched_pairs: set[tuple[bytes, bytes]] = set()
+
+        for wid in affected_wids:
+            old_word, freq = words[wid], counts[wid]
+            # 减去旧相邻对的加权频次
+            for i in range(len(old_word) - 1):
+                p = (old_word[i], old_word[i + 1])
+                pair_counts[p] -= freq
+                pair_to_words[p].discard(wid)
+                touched_pairs.add(p)
+
+            # 原地合并该词中的 best_pair
+            new_word = list(merge_word(tuple(old_word), best_pair))
+            words[wid] = new_word
+
+            # 加上新相邻对的加权频次并写回倒排表
+            for i in range(len(new_word) - 1):
+                p = (new_word[i], new_word[i + 1])
+                pair_counts[p] += freq
+                pair_to_words[p].add(wid)
+                touched_pairs.add(p)
+
+        # 3. 仅把发生变动的字节对压入堆中（不删除旧堆元素）
+        for p in touched_pairs:
+            cnt = pair_counts[p]
+            if cnt > 0:
+                heapq.heappush(heap, (-cnt, ReversePair(p)))
+            else:
+                pair_counts.pop(p, None)
+                pair_to_words.pop(p, None)
+
+    return vocab, merges
+```
+
 ### 第三板斧：边界对齐的多进程并行预分词
 
 面对几百 MB 甚至上 GB 的语料，单核跑正则预分词本身也很慢：
@@ -228,6 +392,54 @@ class ReversePair:
 3. 各进程并行统计局部词频表，最后直接相加汇总。
 
 ![第三板斧：按 <|endoftext|> 边界对齐的多进程并行预分词](../image/bpe_cs336/13_opt3_parallel_chunking.png)
+
+#### Python 核心代码：边界对齐分块 + 多进程并行统计
+
+```python
+import os
+from concurrent.futures import ProcessPoolExecutor
+from collections import Counter
+
+def find_chunk_boundaries(file_path: str, num_chunks: int, split_special_token: bytes) -> list[int]:
+    """按字节粗切后，将切分点向后对齐到最近的 <|endoftext|> 边界，防止腰斩文档"""
+    file_size = os.path.getsize(file_path)
+    chunk_size = file_size // num_chunks
+    boundaries = [i * chunk_size for i in range(num_chunks + 1)]
+    boundaries[-1] = file_size
+
+    mini_chunk = 4096
+    with open(file_path, "rb") as f:
+        for bi in range(1, len(boundaries) - 1):
+            pos = boundaries[bi]
+            f.seek(pos)
+            while True:
+                buf = f.read(mini_chunk)
+                if not buf:  # 到达文件末尾
+                    boundaries[bi] = file_size
+                    break
+                found = buf.find(split_special_token)
+                if found != -1:
+                    boundaries[bi] = pos + found
+                    break
+                pos += mini_chunk
+    return sorted(set(boundaries))
+
+def _worker_count_chunk(args: tuple[str, int, int, list[str]]) -> Counter:
+    path, start, end, special_tokens = args
+    with open(path, "rb") as f:
+        f.seek(start)
+        text = f.read(end - start).decode("utf-8", errors="ignore")
+    return build_word_freqs(text, special_tokens)
+
+def parallel_pretokenize(file_path: str, special_tokens: list[str], num_workers: int = 4) -> Counter:
+    boundaries = find_chunk_boundaries(file_path, num_workers, b"<|endoftext|>")
+    tasks = [(file_path, s, e, special_tokens) for s, e in zip(boundaries[:-1], boundaries[1:])]
+    total = Counter()
+    with ProcessPoolExecutor(max_workers=num_workers) as pool:
+        for partial in pool.map(_worker_count_chunk, tasks):
+            total += partial  # 各进程局部词频表直接相加
+    return total
+```
 
 ### 实测基准对比：提速约 19 倍
 
@@ -258,6 +470,55 @@ class ReversePair:
 
 ![Encode 演示：按 Rank 顺序将未见新词 lowest 编码为 [260, 258]](../image/bpe_cs336/15_encode_lowest_by_rank.png)
 
+#### Python 核心代码：按 Rank 合并的 Encode（含特殊词元最长优先 & 短块缓存）
+
+```python
+class BPETokenizer:
+    def __init__(self, vocab: dict[int, bytes], merges: list[tuple[bytes, bytes]], special_tokens: list[str] | None = None):
+        self.vocab = vocab
+        self.bytes_to_id = {b: i for i, b in vocab.items()}
+        # 核心：将 merges 顺序映射为 rank（0 优先级最高）
+        self.ranks = {pair: rank for rank, pair in enumerate(merges)}
+        self.special_tokens = sorted(special_tokens or [], key=len, reverse=True)
+        self._special_re = (
+            re.compile("(" + "|".join(re.escape(t) for t in self.special_tokens) + ")")
+            if self.special_tokens else None
+        )
+        self._cache: dict[bytes, list[int]] = {}  # 缓存单个预分词短块的编码结果
+
+    def _encode_word_naive(self, word_bytes: bytes) -> list[int]:
+        """紧凑数组版 O(L^2)：英文短词缓存友好，速度极快"""
+        tokens = [bytes([b]) for b in word_bytes]
+        while len(tokens) >= 2:
+            # 严禁看频次！只找当前相邻对里 rank 最小的一对
+            best_pair = min(
+                ((tokens[i], tokens[i + 1]) for i in range(len(tokens) - 1)),
+                key=lambda p: self.ranks.get(p, float("inf")),
+            )
+            if best_pair not in self.ranks:
+                break
+            tokens = list(merge_word(tuple(tokens), best_pair))
+        return [self.bytes_to_id[t] for t in tokens]
+
+    def encode(self, text: str) -> list[int]:
+        ids: list[int] = []
+        # 1. 最长优先切出特殊词元
+        parts = self._special_re.split(text) if self._special_re else [text]
+        for part in parts:
+            if not part:
+                continue
+            if part in self.special_tokens:
+                ids.append(self.bytes_to_id[part.encode("utf-8")])
+                continue
+            # 2. 对普通文本复用与训练一致的 GPT-2 正则预分词
+            for m in GPT2_PAT.finditer(part):
+                raw = m.group(0).encode("utf-8")
+                if raw not in self._cache:
+                    self._cache[raw] = self._encode_word_naive(raw)
+                ids.extend(self._cache[raw])
+        return ids
+```
+
 ### 2. Encode 提速：短块缓存 + 双向链表与最小堆
 
 - **短词块**：英文常见短词长度通常不到 10，紧凑数组 $O(L^2)$ 反而因缓存局部性极快（`tiktoken` 即采用此法）；工程上还会缓存**单个预分词短块**（如 `the`、`world`，而非整段话）的编码结果。
@@ -267,6 +528,68 @@ class ReversePair:
   - 总复杂度降至 **$O(L \log L)$**。
 
 ![双向链表 + 最小堆实现 O(L log L) 编码](../image/bpe_cs336/16_encode_dll_minheap.png)
+
+#### Python 核心代码：超长预分词块的双向链表 + 最小堆 $O(L \log L)$
+
+```python
+import heapq
+
+def encode_word_dll_heap(
+    word_bytes: bytes,
+    ranks: dict[tuple[bytes, bytes], int],
+    bytes_to_id: dict[bytes, int],
+) -> list[int]:
+    """用数组模拟双向链表 + 最小堆，处理超长无空格中文/URL 降至 O(L log L)"""
+    tokens = [bytes([b]) for b in word_bytes]
+    n = len(tokens)
+    if n <= 1:
+        return [bytes_to_id[t] for t in tokens]
+
+    prev_idx = list(range(-1, n - 1))
+    next_idx = list(range(1, n)) + [-1]
+    alive = [True] * n
+
+    # 堆元素：(rank, 左节点索引, 右节点索引, 预期左词元, 预期右词元)
+    heap: list[tuple[int, int, int, bytes, bytes]] = []
+    for i in range(n - 1):
+        r = ranks.get((tokens[i], tokens[i + 1]))
+        if r is not None:
+            heapq.heappush(heap, (r, i, i + 1, tokens[i], tokens[i + 1]))
+
+    while heap:
+        _, left, right, exp_l, exp_r = heapq.heappop(heap)
+        # 惰性校验：任一节点失效、不再相邻或内容已变（如 #2 w 已并入 #1 ow），直接丢弃
+        if not (alive[left] and alive[right]) or next_idx[left] != right:
+            continue
+        if tokens[left] != exp_l or tokens[right] != exp_r:
+            continue
+
+        # O(1) 原位合并：结果保留在 left，摘除 right
+        tokens[left] = tokens[left] + tokens[right]
+        alive[right] = False
+        nxt = next_idx[right]
+        next_idx[left] = nxt
+        if nxt != -1:
+            prev_idx[nxt] = left
+
+        # 最多只压入新产生的左边界 (prev, left) 和右边界 (left, nxt)
+        prv = prev_idx[left]
+        if prv != -1:
+            r = ranks.get((tokens[prv], tokens[left]))
+            if r is not None:
+                heapq.heappush(heap, (r, prv, left, tokens[prv], tokens[left]))
+        if nxt != -1:
+            r = ranks.get((tokens[left], tokens[nxt]))
+            if r is not None:
+                heapq.heappush(heap, (r, left, nxt, tokens[left], tokens[nxt]))
+
+    # 沿链表收集最终存活节点
+    out, cur = [], 0
+    while cur != -1:
+        out.append(bytes_to_id[tokens[cur]])
+        cur = next_idx[cur]
+    return out
+```
 
 ### 3. Decode（解码）与截断容错
 
@@ -295,6 +618,18 @@ def decode(ids: list[int], vocab: dict[int, bytes]) -> str:
 - **普通单词（如 `lowest`）**：绝不能见到子串就切！否则 `slowest` 会被拦腰截断成 `s` + `lowest`。必须约束**大小写一致 + 完整单词边界**（左右紧挨字母、数字、下划线时跳过；遇到空格和感叹号才命中，且完整保留两边字符）。
 
 ![自定义普通词匹配成功：保留两侧空格与标点，不误切 slowest](../image/bpe_cs336/18_custom_token_matching.png)
+
+#### Python 核心代码：自定义普通词的“整词边界”匹配规则
+
+```python
+import re
+
+# 负向环视：确保 lowest 左右不紧挨字母、数字或下划线，且保留两边空格与标点
+WHOLE_WORD_LOWEST = re.compile(r"(?<![A-Za-z0-9_])(lowest)(?![A-Za-z0-9_])")
+
+print(WHOLE_WORD_LOWEST.split("slowest"))   # ['slowest'] —— 跳过，不破坏原词
+print(WHOLE_WORD_LOWEST.split(" lowest!"))  # [' ', 'lowest', '!'] —— 精准命中，保留两侧字符
+```
 
 ### 2. Embedding 表扩容与平均初始化
 
@@ -327,6 +662,59 @@ $$E[264] = \frac{E[260] + E[258]}{2}$$
    - *注：若是工具调用标记，训练集需同时包含“该调用”与“直接回答”两类样本。*
 
 ![预热第 3 步：在同一句话里同时练习写（: -> lowest）和读（lowest -> !）](../image/bpe_cs336/21_warmup_training_loop.png)
+
+#### Python 核心代码（PyTorch）：扩容均值初始化 + 冻结主体做新词向量预热
+
+```python
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+def resize_and_init_new_token(
+    embedding: nn.Embedding,
+    old_subword_ids: list[int],  # 例如旧分词器切出的 [260 ("low"), 258 ("est")]
+) -> tuple[nn.Embedding, int]:
+    """扩容词向量表，并用旧子词向量的平均值初始化新行"""
+    old_num, dim = embedding.weight.shape
+    new_emb = nn.Embedding(old_num + 1, dim, device=embedding.weight.device, dtype=embedding.weight.dtype)
+    with torch.no_grad():
+        new_emb.weight[:old_num].copy_(embedding.weight)
+        # E[264] = (E[260] + E[258]) / 2
+        new_emb.weight[old_num].copy_(embedding.weight[old_subword_ids].mean(dim=0))
+    return new_emb, old_num  # 返回新表与新词元 ID (264)
+
+def warmup_new_token(model: nn.Module, new_token_id: int, reencoded_batches: list[torch.Tensor], steps: int = 40):
+    """冻结模型主体与旧词向量，仅通过新分词器重编码后的样本预热新词行"""
+    # 1. 冻结全模型参数，只放开 Embedding 权重
+    for p in model.parameters():
+        p.requires_grad = False
+    emb_weight = model.token_embedding.weight
+    emb_weight.requires_grad = True
+
+    # 2. 注册梯度钩子：把旧词向量 (0..new_token_id-1) 的梯度全部清零，只更新新词这一行
+    def mask_old_rows(grad: torch.Tensor) -> torch.Tensor:
+        masked = grad.clone()
+        masked[:new_token_id] = 0
+        return masked
+
+    hook = emb_weight.register_hook(mask_old_rows)
+    optimizer = torch.optim.AdamW([emb_weight], lr=1e-2)
+
+    # 3. 常规 Next-Token Prediction：同一条样本里同时训练“写 (: -> lowest)”和“读 (lowest -> !)”
+    model.train()
+    for step in range(steps):
+        batch = reencoded_batches[step % len(reencoded_batches)]  # shape: [B, T]
+        logits = model(batch[:, :-1])                             # 预测下一词元
+        loss = F.cross_entropy(
+            logits.reshape(-1, logits.size(-1)),
+            batch[:, 1:].reshape(-1),                             # 保留 new_token_id 参与 Loss 计算
+        )
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+    hook.remove()
+```
 
 4. **新旧双样本验收**：
    - 仅用单层模型单独更新第 `264` 行 **40 步**，再次测试验证前缀 `I|min:`：
