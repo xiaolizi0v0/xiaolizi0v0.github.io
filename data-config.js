@@ -156,6 +156,15 @@ const dataConfig = {
   //笔记
   notes: [
     {
+      id: "18",
+      title: "CS336 Lecture 2：PyTorch 与大模型资源核算",
+      icon: "fas fa-server",
+      description: "基于 lecture_02.py 整理：草稿纸估算 70B 训练耗时与显存上界、fp16/bf16/fp8/nvfp4 精度对比、einops 写法、FLOPs/MFU、算术强度 Roofline、6ND 法则、手写 AdaGrad 及梯度累积与激活检查点。",
+      file: "notes/CS336_Lecture02_PyTorch与资源核算.md",
+      date: "2026-12-28",
+      cover: "image/cs336_lec02/deep-network.png"
+    },
+    {
       id: "17",
       title: "字节级 BPE 分词器完全指南（CS336 作业一）",
       icon: "fas fa-microchip",
