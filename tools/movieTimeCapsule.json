@@ -10723,10 +10723,16 @@
       "liked": 0,
       "done": 0,
       "count": 1,
-      "eps": [],
+      "eps": [
+        {
+          "title": "第01集",
+          "url": "https://cdn.yzzy30-play.com/20261120/62035_28ecbe93/3000k/hls/mixed.m3u8",
+          "watched": false
+        }
+      ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274349348,
-      "updatedAt": 1798274349348
+      "updatedAt": 1798632665994
     },
     {
       "id": "baike-19850047",
