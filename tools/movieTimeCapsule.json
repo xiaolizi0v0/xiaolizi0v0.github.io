@@ -10758,11 +10758,16 @@
           "title": "第07集",
           "url": "https://cdn.yzzy30-play.com/20261122/62137_529915fa/3000k/hls/mixed.m3u8",
           "watched": false
+        },
+        {
+          "title": "第08集",
+          "url": "https://cdn.yzzy30-play.com/20261122/62138_a1add6b6/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274349348,
-      "updatedAt": 1798632731982
+      "updatedAt": 1798632741273
     },
     {
       "id": "baike-19850047",
