@@ -10484,11 +10484,16 @@
           "title": "第17集",
           "url": "https://cdn.yzzy30-play.com/20261225/63395_68279abf/3000k/hls/mixed.m3u8",
           "watched": false
+        },
+        {
+          "title": "第18集",
+          "url": "https://cdn.yzzy30-play.com/20261225/63396_5f2dcc8f/3000k/hls/mixed.m3u8",
+          "watched": false
         }
       ],
       "watchedDate": "2026-12-26",
       "timestamp": 1798274236171,
-      "updatedAt": 1798632386654
+      "updatedAt": 1798632396419
     },
     {
       "id": "baike-67419239",
